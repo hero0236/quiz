@@ -3,25 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админка семинара — Итоги и QR-экраны</title>
+  <title>Админка — Итоги и QR-коды</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg-0: #070b14;
-      --bg-1: #0d1424;
-      --surface: rgba(17, 26, 46, 0.84);
-      --surface-2: rgba(25, 38, 66, 0.92);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-hi: rgba(56, 189, 248, 0.52);
+      --bg: #070b14;
+      --panel: #111a2e;
+      --panel-2: #182542;
+      --border: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #38bdf8;
       --violet: #a78bfa;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --radius: 22px;
-      --shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+      --ok: #34d399;
+      --gold: #fbbf24;
+      --bad: #fb7185;
     }
 
     * { box-sizing: border-box; }
@@ -29,385 +25,265 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #132244 0%, var(--bg) 60%);
       color: var(--text);
-      background:
-        radial-gradient(900px 500px at 10% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
-        radial-gradient(800px 500px at 90% 0%, rgba(167, 139, 250, 0.16), transparent 60%),
-        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
     }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 26px 18px 72px; }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 20px 24px;
-      border-radius: var(--radius);
-      background: var(--surface);
+    header, .nav, .card {
+      background: var(--panel);
       border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
     }
 
-    .brand-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.25); }
-    }
-
-    h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); font-weight: 800; letter-spacing: -0.02em; }
-    .subtitle { margin-top: 4px; font-size: 13px; color: var(--muted); }
-
-    .nav-bar {
+    header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
-      border-radius: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      margin-bottom: 20px;
     }
 
-    .page-tabs, .controls {
+    h1 { margin: 0; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
     }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     button, input, select {
       font-family: inherit;
-      color: var(--text);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      padding: 10px 14px;
       font-size: 13px;
-      transition: all 0.18s ease;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 14px;
     }
 
     button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--border-hi); transform: translateY(-1px); }
-
+    button:hover { border-color: var(--cyan); }
     button.active, button.primary {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #050914;
+      color: #061024;
       border: none;
       font-weight: 700;
     }
-
     button.danger {
-      background: rgba(251, 113, 133, 0.12);
-      border-color: rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.4);
       color: #fda4af;
     }
 
-    .sync-pill {
+    .status {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 7px 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.75);
-      color: var(--emerald);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 20px;
-      backdrop-filter: blur(14px);
-      box-shadow: var(--shadow);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 18px;
-    }
-
-    .tag {
-      display: inline-block;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .tag-hist { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
-    .tag-soc { background: rgba(167, 139, 250, 0.16); color: var(--violet); }
-
-    .qr-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 12px 8px 4px;
-    }
-
-    .qr-big-frame {
-      background: #ffffff;
-      padding: 22px;
-      border-radius: 24px;
-      line-height: 0;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.06);
-      margin: 18px 0 20px;
-    }
-
-    .qr-link-box {
-      max-width: 620px;
-      width: 100%;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      color: var(--muted);
-      word-break: break-all;
-      background: var(--surface-2);
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
     }
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     .kpi {
-      background: var(--surface-2);
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 14px;
     }
 
-    .kpi-value {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #fff, var(--cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--cyan); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .podium {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
-    .place-card {
-      background: var(--surface-2);
+    .place {
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 14px;
     }
 
-    .place-card.rank-1 {
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 0 30px rgba(251, 191, 36, 0.1);
-    }
+    .place.first { border-color: var(--gold); }
+    .place-rank { font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase; }
+    .place-name { font-size: 17px; font-weight: 700; margin: 4px 0; }
+    .place-score { font-size: 13px; font-weight: 700; color: var(--ok); }
 
-    .rank-badge {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--amber);
-    }
+    .dist-row { margin-bottom: 12px; }
+    .dist-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--ok)); }
 
-    .place-name { font-size: 18px; font-weight: 700; margin: 6px 0 4px; }
-    .place-score { font-size: 14px; font-weight: 700; color: var(--emerald); }
-
-    .dist-item { margin-bottom: 12px; }
-    .dist-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
-
-    .track {
-      height: 11px;
-      border-radius: 999px;
-      background: rgba(7, 11, 20, 0.7);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-
-    .fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--emerald));
-      transition: width 0.35s ease;
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
 
-    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .form-row input, .form-row select { flex: 1 1 140px; }
-    .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+    .qr-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 22px;
+      line-height: 0;
+      margin: 18px 0;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .url-box {
+      max-width: 600px;
+      width: 100%;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      word-break: break-all;
+      margin-bottom: 14px;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
+  <div class="wrap">
+    <header>
       <div>
-        <div class="brand-eyebrow"><span class="pulse-dot"></span> Реалтайм-мониторинг семинара</div>
-        <h1>Админка QR-квиза</h1>
-        <div class="subtitle">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Преподаватель: Павленко И.В.</div>
+        <h1>Админка семинара</h1>
+        <div class="sub">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Павленко И.В.</div>
       </div>
-      <div class="controls">
-        <span id="sync-status" class="sync-pill">ntfy.sh: подключение...</span>
+      <div class="row">
+        <span id="sync-status" class="status">ntfy.sh: подключение...</span>
         <button onclick="addDemo()">+10 демо</button>
         <button class="danger" onclick="clearAll()">Очистить</button>
       </div>
     </header>
 
-    <nav class="nav-bar">
-      <div class="page-tabs">
-        <button id="tab-results" class="active" onclick="switchPage('results')">1. Вывод итогов</button>
-        <button id="tab-qr-history" onclick="switchPage('qr-history')">2. QR: История</button>
-        <button id="tab-qr-society" onclick="switchPage('qr-society')">3. QR: Обществознание</button>
+    <div class="nav">
+      <div class="row">
+        <button id="tab-results" class="active" onclick="openScreen('results')">Итоги</button>
+        <button id="tab-qr-hist" onclick="openScreen('qr-hist')">QR: История</button>
+        <button id="tab-qr-soc" onclick="openScreen('qr-soc')">QR: Обществознание</button>
       </div>
-      <div id="results-filters" class="controls">
-        <button id="btn-all" class="active" onclick="setFilter('all')">Все темы</button>
-        <button id="btn-history" onclick="setFilter('history')">История</button>
-        <button id="btn-society" onclick="setFilter('society')">Обществознание</button>
+      <div id="topic-filters" class="row">
+        <button id="f-all" class="active" onclick="setFilter('all')">Все</button>
+        <button id="f-history" onclick="setFilter('history')">История</button>
+        <button id="f-society" onclick="setFilter('society')">Обществознание</button>
       </div>
-    </nav>
+    </div>
 
-    <!-- СТРАНИЦА 1: ВЫВОД ИТОГОВ -->
-    <main id="page-results">
-      <section class="card">
-        <h2 style="margin:0 0 14px;font-size:20px;">Итоги, победители и процентное соотношение</h2>
+    <!-- ЭКРАН 1: ТОЛЬКО ИТОГИ -->
+    <div id="screen-results">
+      <div class="card">
+        <h2 style="margin:0 0 14px;">Результаты, победители и проценты</h2>
         <div class="kpis">
-          <div class="kpi">
-            <div id="kpi-total" class="kpi-value">0</div>
-            <div class="kpi-label">Всего прохождений</div>
-          </div>
-          <div class="kpi">
-            <div id="kpi-avg" class="kpi-value">0%</div>
-            <div class="kpi-label">Средний % верных ответов</div>
-          </div>
-          <div class="kpi">
-            <div id="kpi-top-share" class="kpi-value">0%</div>
-            <div class="kpi-label">Доля с результатом ≥ 75%</div>
-          </div>
-          <div class="kpi">
-            <div id="kpi-leader" class="kpi-value">—</div>
-            <div class="kpi-label">Лидер группы</div>
-          </div>
+          <div class="kpi"><div id="kpi-count" class="kpi-val">0</div><div class="kpi-lbl">Участников</div></div>
+          <div class="kpi"><div id="kpi-avg" class="kpi-val">0%</div><div class="kpi-lbl">Средний % верных</div></div>
+          <div class="kpi"><div id="kpi-top-pct" class="kpi-val">0%</div><div class="kpi-lbl">Результат ≥ 75%</div></div>
+          <div class="kpi"><div id="kpi-leader" class="kpi-val">—</div><div class="kpi-lbl">Лидер</div></div>
         </div>
 
-        <h3 style="margin:0 0 10px;font-size:15px;color:var(--muted);">Победители (Топ-3)</h3>
+        <h3 style="margin:0 0 10px;font-size:14px;color:var(--muted);">Победители</h3>
         <div id="podium" class="podium"></div>
 
-        <h3 style="margin:18px 0 10px;font-size:15px;color:var(--muted);">Процентное соотношение участников по доле правильных ответов</h3>
+        <h3 style="margin:16px 0 10px;font-size:14px;color:var(--muted);">Процентное соотношение по доле правильных ответов</h3>
         <div id="distribution"></div>
-      </section>
+      </div>
 
-      <section class="grid-2">
+      <div class="grid-2">
         <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 6px;font-size:17px;">Ручной ввод или импорт кода</h3>
-          <div class="subtitle">Результаты со смартфонов прилетают сюда автоматически через ntfy.sh.</div>
-          <div class="form-row">
-            <input id="m-name" type="text" placeholder="Имя / Фамилия студента" />
+          <h3 style="margin:0 0 10px;">Ручной ввод / импорт кода</h3>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="m-name" type="text" placeholder="Имя студента" style="flex:1 1 130px;" />
             <select id="m-topic">
               <option value="history">История</option>
               <option value="society">Обществознание</option>
             </select>
-            <input id="m-correct" type="number" min="0" max="8" value="6" />
+            <input id="m-correct" type="number" min="0" max="8" value="6" style="width:74px;" />
             <button class="primary" onclick="addManual()">Добавить</button>
           </div>
-          <div class="form-row">
-            <input id="m-code" type="text" placeholder="Код результата (HIST|Имя|7|8|12:05)" />
+          <div class="row">
+            <input id="m-code" type="text" placeholder="Код: HIST|Имя|7|8|12:05" style="flex:1 1 180px;" />
             <button onclick="importCode()">Импорт</button>
           </div>
         </div>
 
         <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 10px;font-size:17px;">Живая лента ответов</h3>
-          <div style="max-height:245px;overflow:auto;">
+          <h3 style="margin:0 0 10px;">Список прохождений</h3>
+          <div style="max-height:220px;overflow:auto;">
             <table>
               <thead>
-                <tr>
-                  <th>Участник</th>
-                  <th>Тема</th>
-                  <th>Баллы</th>
-                  <th>Точность</th>
-                </tr>
+                <tr><th>Участник</th><th>Тема</th><th>Баллы</th><th>%</th></tr>
               </thead>
-              <tbody id="feed-body"></tbody>
+              <tbody id="feed"></tbody>
             </table>
           </div>
         </div>
-      </section>
-    </main>
-
-    <!-- СТРАНИЦА 2: БОЛЬШОЙ QR ПО ИСТОРИИ -->
-    <section id="page-qr-history" class="card hidden">
-      <div class="qr-stage">
-        <span class="tag tag-hist">История • Экран для группы</span>
-        <h2 style="margin:12px 0 6px;font-size:clamp(22px,3.4vw,30px);">Тоталитаризм: политика тоталитарных режимов</h2>
-        <div class="subtitle">Наведите камеру смартфона на QR-код, чтобы открыть тест по истории</div>
-        <div id="qr-big-history" class="qr-big-frame"></div>
-        <div id="url-big-history" class="qr-link-box"></div>
-        <div class="controls">
-          <a id="open-big-history" href="history.html" target="_blank"><button class="primary">Открыть тест в новой вкладке →</button></a>
-          <button onclick="switchPage('results')">Перейти к итогам →</button>
-        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- СТРАНИЦА 3: БОЛЬШОЙ QR ПО ОБЩЕСТВОЗНАНИЮ -->
-    <section id="page-qr-society" class="card hidden">
-      <div class="qr-stage">
-        <span class="tag tag-soc">Обществознание • Экран для группы</span>
-        <h2 style="margin:12px 0 6px;font-size:clamp(22px,3.4vw,30px);">Теории происхождения человека</h2>
-        <div class="subtitle">Наведите камеру смартфона на QR-код, чтобы открыть тест по обществознанию</div>
-        <div id="qr-big-society" class="qr-big-frame"></div>
-        <div id="url-big-society" class="qr-link-box"></div>
-        <div class="controls">
-          <a id="open-big-society" href="society.html" target="_blank"><button class="primary">Открыть тест в новой вкладке →</button></a>
-          <button onclick="switchPage('results')">Перейти к итогам →</button>
-        </div>
+    <!-- ЭКРАН 2: БОЛЬШОЙ QR ПО ИСТОРИИ -->
+    <div id="screen-qr-hist" class="card hidden">
+      <div class="qr-screen">
+        <span class="status" style="background:rgba(56,189,248,0.15);color:var(--cyan);">ИСТОРИЯ</span>
+        <h2 style="margin:12px 0 4px;font-size:26px;">Тоталитаризм: политика тоталитарных режимов</h2>
+        <div class="sub">Сканируйте QR-код для прохождения теста по истории</div>
+        <div id="qr-hist" class="qr-box"></div>
+        <div id="url-hist" class="url-box"></div>
+        <a id="go-hist" href="history.html" target="_blank"><button class="primary">Открыть history.html →</button></a>
       </div>
-    </section>
+    </div>
+
+    <!-- ЭКРАН 3: БОЛЬШОЙ QR ПО ОБЩЕСТВОЗНАНИЮ -->
+    <div id="screen-qr-soc" class="card hidden">
+      <div class="qr-screen">
+        <span class="status" style="background:rgba(167,139,250,0.16);color:var(--violet);">ОБЩЕСТВОЗНАНИЕ</span>
+        <h2 style="margin:12px 0 4px;font-size:26px;">Теории происхождения человека</h2>
+        <div class="sub">Сканируйте QR-код для прохождения теста по обществознанию</div>
+        <div id="qr-soc" class="qr-box"></div>
+        <div id="url-soc" class="url-box"></div>
+        <a id="go-soc" href="society.html" target="_blank"><button class="primary">Открыть society.html →</button></a>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -419,48 +295,42 @@
     let resultsCache = [];
     let clearedAt = 0;
 
-    function switchPage(pageId) {
-      const map = {
-        'results': { section: 'page-results', tab: 'tab-results' },
-        'qr-history': { section: 'page-qr-history', tab: 'tab-qr-history' },
-        'qr-society': { section: 'page-qr-society', tab: 'tab-qr-society' }
+    function openScreen(name) {
+      const screens = {
+        'results': { el: 'screen-results', tab: 'tab-results' },
+        'qr-hist': { el: 'screen-qr-hist', tab: 'tab-qr-hist' },
+        'qr-soc': { el: 'screen-qr-soc', tab: 'tab-qr-soc' }
       };
-      Object.entries(map).forEach(([key, cfg]) => {
-        document.getElementById(cfg.section).classList.toggle('hidden', key !== pageId);
-        document.getElementById(cfg.tab).classList.toggle('active', key === pageId);
+      Object.entries(screens).forEach(([key, item]) => {
+        document.getElementById(item.el).classList.toggle('hidden', key !== name);
+        document.getElementById(item.tab).classList.toggle('active', key === name);
       });
-      document.getElementById('results-filters').classList.toggle('hidden', pageId !== 'results');
+      document.getElementById('topic-filters').classList.toggle('hidden', name !== 'results');
     }
 
     function pageUrl(fileName) {
       const clean = window.location.href.split('#')[0].split('?')[0];
-      if (clean.endsWith('.html')) {
-        return clean.slice(0, clean.lastIndexOf('/') + 1) + fileName;
-      }
+      if (clean.endsWith('.html')) return clean.slice(0, clean.lastIndexOf('/') + 1) + fileName;
       return (clean.endsWith('/') ? clean : clean + '/') + fileName;
     }
 
-    function initBigQRs() {
+    function initQRs() {
       const hUrl = pageUrl('history.html');
       const sUrl = pageUrl('society.html');
+      document.getElementById('url-hist').textContent = hUrl;
+      document.getElementById('url-soc').textContent = sUrl;
+      document.getElementById('go-hist').href = hUrl;
+      document.getElementById('go-soc').href = sUrl;
 
-      document.getElementById('url-big-history').textContent = hUrl;
-      document.getElementById('url-big-society').textContent = sUrl;
-      document.getElementById('open-big-history').href = hUrl;
-      document.getElementById('open-big-society').href = sUrl;
-
-      document.getElementById('qr-big-history').innerHTML = '';
-      document.getElementById('qr-big-society').innerHTML = '';
-      new QRCode(document.getElementById('qr-big-history'), { text: hUrl, width: 270, height: 270 });
-      new QRCode(document.getElementById('qr-big-society'), { text: sUrl, width: 270, height: 270 });
+      document.getElementById('qr-hist').innerHTML = '';
+      document.getElementById('qr-soc').innerHTML = '';
+      new QRCode(document.getElementById('qr-hist'), { text: hUrl, width: 260, height: 260 });
+      new QRCode(document.getElementById('qr-soc'), { text: sUrl, width: 260, height: 260 });
     }
 
     function readLocal() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
     }
 
     function writeLocal(list) {
@@ -482,8 +352,7 @@
 
         if (msg.type === 'result' && msg.entry && msg.entry.id) {
           if ((msg.entry.timestamp || 0) < clearedAt) return;
-          const exists = resultsCache.some(r => r.id === msg.entry.id);
-          if (!exists) {
+          if (!resultsCache.some(r => r.id === msg.entry.id)) {
             resultsCache = [msg.entry, ...resultsCache].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             writeLocal(resultsCache);
             renderAll();
@@ -494,10 +363,7 @@
 
     async function publishToNtfy(payloadObj) {
       try {
-        await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
-          method: 'POST',
-          body: JSON.stringify(payloadObj)
-        });
+        await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, { method: 'POST', body: JSON.stringify(payloadObj) });
       } catch {}
     }
 
@@ -505,8 +371,7 @@
       const statusEl = document.getElementById('sync-status');
       try {
         const res = await fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=24h`, { cache: 'no-store' });
-        const text = await res.text();
-        const lines = text.trim().split('\n').filter(Boolean);
+        const lines = (await res.text()).trim().split('\n').filter(Boolean);
         for (const line of lines) {
           try {
             const ev = JSON.parse(line);
@@ -540,7 +405,7 @@
     function setFilter(f) {
       filterTopic = f;
       ['all', 'history', 'society'].forEach(k => {
-        document.getElementById('btn-' + k).classList.toggle('active', k === f);
+        document.getElementById('f-' + k).classList.toggle('active', k === f);
       });
       renderAll();
     }
@@ -567,7 +432,7 @@
     function importCode() {
       const parts = document.getElementById('m-code').value.trim().split('|');
       if (parts.length < 4) {
-        alert('Ожидается код формата: ТЕМА|Имя|верных|всего');
+        alert('Ожидается формат: ТЕМА|Имя|верных|всего');
         return;
       }
       const topic = parts[0].toUpperCase().includes('HIST') ? 'history' : 'society';
@@ -607,7 +472,7 @@
     }
 
     async function clearAll() {
-      if (!confirm('Очистить список результатов?')) return;
+      if (!confirm('Очистить все результаты?')) return;
       const now = Date.now();
       ingestPayload(JSON.stringify({ type: 'clear', timestamp: now }));
       await publishToNtfy({ type: 'clear', timestamp: now });
@@ -616,60 +481,57 @@
     function renderAll() {
       const list = filterTopic === 'all' ? resultsCache : resultsCache.filter(r => r.topic === filterTopic);
       const count = list.length;
-      document.getElementById('kpi-total').textContent = count;
+      document.getElementById('kpi-count').textContent = count;
 
       if (!count) {
         document.getElementById('kpi-avg').textContent = '0%';
-        document.getElementById('kpi-top-share').textContent = '0%';
+        document.getElementById('kpi-top-pct').textContent = '0%';
         document.getElementById('kpi-leader').textContent = '—';
-        document.getElementById('podium').innerHTML = '<div class="empty">Ожидаем ответы участников по QR-коду...</div>';
+        document.getElementById('podium').innerHTML = '<div class="sub">Пока нет ответов.</div>';
         document.getElementById('distribution').innerHTML = '';
-        document.getElementById('feed-body').innerHTML = '';
+        document.getElementById('feed').innerHTML = '';
         return;
       }
 
       const avg = Math.round(list.reduce((s, r) => s + r.percent, 0) / count);
-      const topShare = Math.round((list.filter(r => r.percent >= 75).length / count) * 100);
+      const topPct = Math.round((list.filter(r => r.percent >= 75).length / count) * 100);
       const sorted = [...list].sort((a, b) => b.percent - a.percent || b.correct - a.correct);
 
       document.getElementById('kpi-avg').textContent = avg + '%';
-      document.getElementById('kpi-top-share').textContent = topShare + '%';
+      document.getElementById('kpi-top-pct').textContent = topPct + '%';
       document.getElementById('kpi-leader').textContent = `${sorted[0].name} (${sorted[0].percent}%)`;
 
-      const titles = ['1 место • Лидер', '2 место', '3 место'];
+      const labels = ['1 место', '2 место', '3 место'];
       document.getElementById('podium').innerHTML = sorted.slice(0, 3).map((item, i) => `
-        <div class="place-card ${i === 0 ? 'rank-1' : ''}">
-          <div class="rank-badge">${titles[i]}</div>
+        <div class="place ${i === 0 ? 'first' : ''}">
+          <div class="place-rank">${labels[i]}</div>
           <div class="place-name">${esc(item.name)}</div>
-          <div class="place-score">${item.correct} из ${item.total} (${item.percent}%)</div>
+          <div class="place-score">${item.correct}/${item.total} (${item.percent}%)</div>
         </div>
       `).join('');
 
       const bands = [
-        { label: 'Высокий уровень (75–100% верных)', fn: p => p >= 75 },
-        { label: 'Средний уровень (50–74% верных)', fn: p => p >= 50 && p < 75 },
-        { label: 'Базовый уровень (25–49% верных)', fn: p => p >= 25 && p < 50 },
-        { label: 'Низкий уровень (0–24% верных)', fn: p => p < 25 }
+        { label: '75–100% верных ответов', fn: p => p >= 75 },
+        { label: '50–74% верных ответов', fn: p => p >= 50 && p < 75 },
+        { label: '25–49% верных ответов', fn: p => p >= 25 && p < 50 },
+        { label: '0–24% верных ответов', fn: p => p < 25 }
       ];
 
       document.getElementById('distribution').innerHTML = bands.map(b => {
         const n = list.filter(x => b.fn(x.percent)).length;
         const pct = Math.round((n / count) * 100);
         return `
-          <div class="dist-item">
-            <div class="dist-header">
-              <span>${b.label}</span>
-              <strong>${n} чел. — ${pct}%</strong>
-            </div>
-            <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+          <div class="dist-row">
+            <div class="dist-top"><span>${b.label}</span><strong>${n} чел. — ${pct}%</strong></div>
+            <div class="bar"><div style="width:${pct}%"></div></div>
           </div>
         `;
       }).join('');
 
-      document.getElementById('feed-body').innerHTML = sorted.map(r => `
+      document.getElementById('feed').innerHTML = sorted.map(r => `
         <tr>
-          <td><strong>${esc(r.name)}</strong></td>
-          <td><span class="tag ${r.topic === 'history' ? 'tag-hist' : 'tag-soc'}">${r.topic === 'history' ? 'История' : 'Общество'}</span></td>
+          <td>${esc(r.name)}</td>
+          <td>${r.topic === 'history' ? 'История' : 'Обществознание'}</td>
           <td>${r.correct}/${r.total}</td>
           <td><strong>${r.percent}%</strong></td>
         </tr>
@@ -686,7 +548,7 @@
       };
     }
 
-    initBigQRs();
+    initQRs();
     resultsCache = readLocal();
     renderAll();
     loadHistoryFromNtfy();
