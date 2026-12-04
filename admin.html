@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админка семинара — Реалтайм-мониторинг и QR</title>
+  <title>Админка семинара — Итоги и QR-экраны</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg-0: #070b14;
       --bg-1: #0d1424;
-      --surface: rgba(17, 26, 46, 0.82);
-      --surface-2: rgba(25, 38, 66, 0.9);
+      --surface: rgba(17, 26, 46, 0.84);
+      --surface-2: rgba(25, 38, 66, 0.92);
       --border: rgba(148, 163, 184, 0.16);
-      --border-hi: rgba(56, 189, 248, 0.48);
+      --border-hi: rgba(56, 189, 248, 0.52);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #38bdf8;
@@ -20,8 +20,8 @@
       --emerald: #34d399;
       --amber: #fbbf24;
       --rose: #fb7185;
-      --radius: 20px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
     }
 
     * { box-sizing: border-box; }
@@ -37,7 +37,7 @@
         linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
     }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 28px 18px 72px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 26px 18px 72px; }
 
     .topbar {
       display: flex;
@@ -51,7 +51,7 @@
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
       box-shadow: var(--shadow);
-      margin-bottom: 22px;
+      margin-bottom: 16px;
     }
 
     .brand-eyebrow {
@@ -80,9 +80,28 @@
       50% { opacity: 0.45; transform: scale(1.25); }
     }
 
-    h1 { margin: 0; font-size: clamp(20px, 3vw, 28px); font-weight: 800; letter-spacing: -0.02em; }
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); font-weight: 800; letter-spacing: -0.02em; }
     .subtitle { margin-top: 4px; font-size: 13px; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .page-tabs, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     button, input, select {
       font-family: inherit;
@@ -121,66 +140,64 @@
       color: var(--emerald);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 24px;
+      margin-bottom: 20px;
       backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
     }
 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
     .tag {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-weight: 800;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
     .tag-hist { background: rgba(56, 189, 248, 0.15); color: var(--cyan); }
     .tag-soc { background: rgba(167, 139, 250, 0.16); color: var(--violet); }
 
-    .qr-panel {
+    .qr-stage {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      text-align: center;
+      padding: 12px 8px 4px;
     }
 
-    .qr-frame {
+    .qr-big-frame {
       background: #ffffff;
-      padding: 10px;
-      border-radius: 14px;
+      padding: 22px;
+      border-radius: 24px;
       line-height: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.06);
+      margin: 18px 0 20px;
     }
 
-    .qr-meta { flex: 1 1 180px; min-width: 0; }
-
-    .qr-url {
+    .qr-link-box {
+      max-width: 620px;
+      width: 100%;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
       word-break: break-all;
-      background: rgba(7, 11, 20, 0.65);
-      padding: 8px 10px;
-      border-radius: 10px;
+      background: var(--surface-2);
+      padding: 11px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      margin: 8px 0 10px;
+      margin-bottom: 14px;
     }
 
     .kpis {
@@ -263,6 +280,7 @@
     .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .form-row input, .form-row select { flex: 1 1 140px; }
     .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -270,110 +288,123 @@
     <header class="topbar">
       <div>
         <div class="brand-eyebrow"><span class="pulse-dot"></span> Реалтайм-мониторинг семинара</div>
-        <h1>Админка QR-квиза и аналитика</h1>
+        <h1>Админка QR-квиза</h1>
         <div class="subtitle">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Преподаватель: Павленко И.В.</div>
       </div>
       <div class="controls">
         <span id="sync-status" class="sync-pill">ntfy.sh: подключение...</span>
-        <button id="btn-all" class="active" onclick="setFilter('all')">Все темы</button>
-        <button id="btn-history" onclick="setFilter('history')">История</button>
-        <button id="btn-society" onclick="setFilter('society')">Обществознание</button>
         <button onclick="addDemo()">+10 демо</button>
         <button class="danger" onclick="clearAll()">Очистить</button>
       </div>
     </header>
 
-    <section class="grid-2">
-      <div class="card">
-        <span class="tag tag-hist">История</span>
-        <h2 style="margin:8px 0 4px;font-size:18px;">Тоталитаризм: политика режимов</h2>
-        <div class="subtitle">QR-код ведёт на отдельную страницу <code>history.html</code></div>
-        <div class="qr-panel" style="margin-top:12px;">
-          <div id="qr-history" class="qr-frame"></div>
-          <div class="qr-meta">
-            <div style="font-size:13px;font-weight:700;">Ссылка теста по истории:</div>
-            <div id="url-history" class="qr-url"></div>
-            <a id="open-history" href="history.html" target="_blank" style="color:var(--cyan);font-size:13px;font-weight:700;text-decoration:none;">Открыть history.html →</a>
+    <nav class="nav-bar">
+      <div class="page-tabs">
+        <button id="tab-results" class="active" onclick="switchPage('results')">1. Вывод итогов</button>
+        <button id="tab-qr-history" onclick="switchPage('qr-history')">2. QR: История</button>
+        <button id="tab-qr-society" onclick="switchPage('qr-society')">3. QR: Обществознание</button>
+      </div>
+      <div id="results-filters" class="controls">
+        <button id="btn-all" class="active" onclick="setFilter('all')">Все темы</button>
+        <button id="btn-history" onclick="setFilter('history')">История</button>
+        <button id="btn-society" onclick="setFilter('society')">Обществознание</button>
+      </div>
+    </nav>
+
+    <!-- СТРАНИЦА 1: ВЫВОД ИТОГОВ -->
+    <main id="page-results">
+      <section class="card">
+        <h2 style="margin:0 0 14px;font-size:20px;">Итоги, победители и процентное соотношение</h2>
+        <div class="kpis">
+          <div class="kpi">
+            <div id="kpi-total" class="kpi-value">0</div>
+            <div class="kpi-label">Всего прохождений</div>
+          </div>
+          <div class="kpi">
+            <div id="kpi-avg" class="kpi-value">0%</div>
+            <div class="kpi-label">Средний % верных ответов</div>
+          </div>
+          <div class="kpi">
+            <div id="kpi-top-share" class="kpi-value">0%</div>
+            <div class="kpi-label">Доля с результатом ≥ 75%</div>
+          </div>
+          <div class="kpi">
+            <div id="kpi-leader" class="kpi-value">—</div>
+            <div class="kpi-label">Лидер группы</div>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <span class="tag tag-soc">Обществознание</span>
-        <h2 style="margin:8px 0 4px;font-size:18px;">Теории происхождения человека</h2>
-        <div class="subtitle">QR-код ведёт на отдельную страницу <code>society.html</code></div>
-        <div class="qr-panel" style="margin-top:12px;">
-          <div id="qr-society" class="qr-frame"></div>
-          <div class="qr-meta">
-            <div style="font-size:13px;font-weight:700;">Ссылка теста по обществознанию:</div>
-            <div id="url-society" class="qr-url"></div>
-            <a id="open-society" href="society.html" target="_blank" style="color:var(--violet);font-size:13px;font-weight:700;text-decoration:none;">Открыть society.html →</a>
+        <h3 style="margin:0 0 10px;font-size:15px;color:var(--muted);">Победители (Топ-3)</h3>
+        <div id="podium" class="podium"></div>
+
+        <h3 style="margin:18px 0 10px;font-size:15px;color:var(--muted);">Процентное соотношение участников по доле правильных ответов</h3>
+        <div id="distribution"></div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 6px;font-size:17px;">Ручной ввод или импорт кода</h3>
+          <div class="subtitle">Результаты со смартфонов прилетают сюда автоматически через ntfy.sh.</div>
+          <div class="form-row">
+            <input id="m-name" type="text" placeholder="Имя / Фамилия студента" />
+            <select id="m-topic">
+              <option value="history">История</option>
+              <option value="society">Обществознание</option>
+            </select>
+            <input id="m-correct" type="number" min="0" max="8" value="6" />
+            <button class="primary" onclick="addManual()">Добавить</button>
           </div>
+          <div class="form-row">
+            <input id="m-code" type="text" placeholder="Код результата (HIST|Имя|7|8|12:05)" />
+            <button onclick="importCode()">Импорт</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h3 style="margin:0 0 10px;font-size:17px;">Живая лента ответов</h3>
+          <div style="max-height:245px;overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Участник</th>
+                  <th>Тема</th>
+                  <th>Баллы</th>
+                  <th>Точность</th>
+                </tr>
+              </thead>
+              <tbody id="feed-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- СТРАНИЦА 2: БОЛЬШОЙ QR ПО ИСТОРИИ -->
+    <section id="page-qr-history" class="card hidden">
+      <div class="qr-stage">
+        <span class="tag tag-hist">История • Экран для группы</span>
+        <h2 style="margin:12px 0 6px;font-size:clamp(22px,3.4vw,30px);">Тоталитаризм: политика тоталитарных режимов</h2>
+        <div class="subtitle">Наведите камеру смартфона на QR-код, чтобы открыть тест по истории</div>
+        <div id="qr-big-history" class="qr-big-frame"></div>
+        <div id="url-big-history" class="qr-link-box"></div>
+        <div class="controls">
+          <a id="open-big-history" href="history.html" target="_blank"><button class="primary">Открыть тест в новой вкладке →</button></a>
+          <button onclick="switchPage('results')">Перейти к итогам →</button>
         </div>
       </div>
     </section>
 
-    <section class="card" style="margin-bottom:20px;">
-      <h2 style="margin:0 0 14px;font-size:20px;">Итоги, победители и процентное соотношение</h2>
-      <div class="kpis">
-        <div class="kpi">
-          <div id="kpi-total" class="kpi-value">0</div>
-          <div class="kpi-label">Всего прохождений</div>
-        </div>
-        <div class="kpi">
-          <div id="kpi-avg" class="kpi-value">0%</div>
-          <div class="kpi-label">Средний % верных ответов</div>
-        </div>
-        <div class="kpi">
-          <div id="kpi-top-share" class="kpi-value">0%</div>
-          <div class="kpi-label">Доля с результатом ≥ 75%</div>
-        </div>
-        <div class="kpi">
-          <div id="kpi-leader" class="kpi-value">—</div>
-          <div class="kpi-label">Лидер группы</div>
-        </div>
-      </div>
-
-      <h3 style="margin:0 0 10px;font-size:15px;color:var(--muted);">Победители (Топ-3)</h3>
-      <div id="podium" class="podium"></div>
-
-      <h3 style="margin:18px 0 10px;font-size:15px;color:var(--muted);">Процентное соотношение участников по доле правильных ответов</h3>
-      <div id="distribution"></div>
-    </section>
-
-    <section class="grid-2">
-      <div class="card">
-        <h3 style="margin:0 0 6px;font-size:17px;">Ручной ввод или импорт кода</h3>
-        <div class="subtitle">Результаты со смартфонов прилетают сюда сами через ntfy.sh без настройки баз данных.</div>
-        <div class="form-row">
-          <input id="m-name" type="text" placeholder="Имя / Фамилия студента" />
-          <select id="m-topic">
-            <option value="history">История</option>
-            <option value="society">Обществознание</option>
-          </select>
-          <input id="m-correct" type="number" min="0" max="8" value="6" />
-          <button class="primary" onclick="addManual()">Добавить</button>
-        </div>
-        <div class="form-row">
-          <input id="m-code" type="text" placeholder="Код результата (HIST|Имя|7|8|12:05)" />
-          <button onclick="importCode()">Импорт</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 10px;font-size:17px;">Живая лента ответов</h3>
-        <div style="max-height:245px;overflow:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Участник</th>
-                <th>Тема</th>
-                <th>Баллы</th>
-                <th>Точность</th>
-              </tr>
-            </thead>
-            <tbody id="feed-body"></tbody>
-          </table>
+    <!-- СТРАНИЦА 3: БОЛЬШОЙ QR ПО ОБЩЕСТВОЗНАНИЮ -->
+    <section id="page-qr-society" class="card hidden">
+      <div class="qr-stage">
+        <span class="tag tag-soc">Обществознание • Экран для группы</span>
+        <h2 style="margin:12px 0 6px;font-size:clamp(22px,3.4vw,30px);">Теории происхождения человека</h2>
+        <div class="subtitle">Наведите камеру смартфона на QR-код, чтобы открыть тест по обществознанию</div>
+        <div id="qr-big-society" class="qr-big-frame"></div>
+        <div id="url-big-society" class="qr-link-box"></div>
+        <div class="controls">
+          <a id="open-big-society" href="society.html" target="_blank"><button class="primary">Открыть тест в новой вкладке →</button></a>
+          <button onclick="switchPage('results')">Перейти к итогам →</button>
         </div>
       </div>
     </section>
@@ -388,6 +419,19 @@
     let resultsCache = [];
     let clearedAt = 0;
 
+    function switchPage(pageId) {
+      const map = {
+        'results': { section: 'page-results', tab: 'tab-results' },
+        'qr-history': { section: 'page-qr-history', tab: 'tab-qr-history' },
+        'qr-society': { section: 'page-qr-society', tab: 'tab-qr-society' }
+      };
+      Object.entries(map).forEach(([key, cfg]) => {
+        document.getElementById(cfg.section).classList.toggle('hidden', key !== pageId);
+        document.getElementById(cfg.tab).classList.toggle('active', key === pageId);
+      });
+      document.getElementById('results-filters').classList.toggle('hidden', pageId !== 'results');
+    }
+
     function pageUrl(fileName) {
       const clean = window.location.href.split('#')[0].split('?')[0];
       if (clean.endsWith('.html')) {
@@ -396,18 +440,19 @@
       return (clean.endsWith('/') ? clean : clean + '/') + fileName;
     }
 
-    function initQRs() {
+    function initBigQRs() {
       const hUrl = pageUrl('history.html');
       const sUrl = pageUrl('society.html');
-      document.getElementById('url-history').textContent = hUrl;
-      document.getElementById('url-society').textContent = sUrl;
-      document.getElementById('open-history').href = hUrl;
-      document.getElementById('open-society').href = sUrl;
 
-      document.getElementById('qr-history').innerHTML = '';
-      document.getElementById('qr-society').innerHTML = '';
-      new QRCode(document.getElementById('qr-history'), { text: hUrl, width: 128, height: 128 });
-      new QRCode(document.getElementById('qr-society'), { text: sUrl, width: 128, height: 128 });
+      document.getElementById('url-big-history').textContent = hUrl;
+      document.getElementById('url-big-society').textContent = sUrl;
+      document.getElementById('open-big-history').href = hUrl;
+      document.getElementById('open-big-society').href = sUrl;
+
+      document.getElementById('qr-big-history').innerHTML = '';
+      document.getElementById('qr-big-society').innerHTML = '';
+      new QRCode(document.getElementById('qr-big-history'), { text: hUrl, width: 270, height: 270 });
+      new QRCode(document.getElementById('qr-big-society'), { text: sUrl, width: 270, height: 270 });
     }
 
     function readLocal() {
@@ -444,9 +489,7 @@
             renderAll();
           }
         }
-      } catch {
-        // Игнорируем не-JSON сообщения
-      }
+      } catch {}
     }
 
     async function publishToNtfy(payloadObj) {
@@ -455,9 +498,7 @@
           method: 'POST',
           body: JSON.stringify(payloadObj)
         });
-      } catch {
-        // Локальный кэш всё равно обновится
-      }
+      } catch {}
     }
 
     async function loadHistoryFromNtfy() {
@@ -469,9 +510,7 @@
         for (const line of lines) {
           try {
             const ev = JSON.parse(line);
-            if (ev.event === 'message' && ev.message) {
-              ingestPayload(ev.message);
-            }
+            if (ev.event === 'message' && ev.message) ingestPayload(ev.message);
           } catch {}
         }
         statusEl.textContent = 'ntfy.sh: онлайн';
@@ -488,9 +527,7 @@
       es.onmessage = e => {
         try {
           const ev = JSON.parse(e.data);
-          if (ev.event === 'message' && ev.message) {
-            ingestPayload(ev.message);
-          }
+          if (ev.event === 'message' && ev.message) ingestPayload(ev.message);
         } catch {}
       };
       es.onerror = () => {
@@ -649,7 +686,7 @@
       };
     }
 
-    initQRs();
+    initBigQRs();
     resultsCache = readLocal();
     renderAll();
     loadHistoryFromNtfy();
