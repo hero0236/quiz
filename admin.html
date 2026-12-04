@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка семинара — QR-квиз и статистика</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, input, select {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--accent); }
+    button.active, button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061024;
+      border: none;
+    }
+    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: #fff; color: #0f172a; border-radius: 14px; padding: 16px; margin-top: 12px;
+    }
+    .url-chip {
+      width: 100%; word-break: break-all; font-size: 12px; color: var(--muted);
+      background: var(--card-2); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .val { font-size: 26px; font-weight: 800; color: var(--accent); }
+    .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .place {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .place.gold { border-color: rgba(250, 204, 21, 0.6); }
+    .dist-row { margin-bottom: 12px; }
+    .dist-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bar-bg { height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .row-form input, .row-form select { flex: 1 1 150px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.16); color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Админка семинара — QR-коды и статистика</h1>
+        <div class="sub">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Преподаватель: Павленко И.В.</div>
+      </div>
+      <div class="filter-bar">
+        <button id="f-all" class="active" onclick="setFilter('all')">Все темы</button>
+        <button id="f-history" onclick="setFilter('history')">История</button>
+        <button id="f-society" onclick="setFilter('society')">Обществознание</button>
+        <button onclick="addDemoBatch()">+10 демо-участников</button>
+        <button class="danger" onclick="clearResults()">Сбросить результаты</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>QR-код: История</h2>
+        <div class="sub">Тема: «Тоталитаризм: политика тоталитарных режимов» (8 вопросов)</div>
+        <div class="qr-box">
+          <div id="qr-history"></div>
+          <a id="link-history" href="history.html" target="_blank" style="font-size:13px;font-weight:700;color:#0f172a;">Открыть history.html →</a>
+        </div>
+        <div id="url-history" class="url-chip" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>QR-код: Обществознание</h2>
+        <div class="sub">Тема: «Теории происхождения человека» (8 вопросов)</div>
+        <div class="qr-box">
+          <div id="qr-society"></div>
+          <a id="link-society" href="society.html" target="_blank" style="font-size:13px;font-weight:700;color:#0f172a;">Открыть society.html →</a>
+        </div>
+        <div id="url-society" class="url-chip" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h2 style="margin-top:0;">Итоговая статистика и победители</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="val" id="kpi-count">0</div><div class="lbl">Всего участников</div></div>
+        <div class="kpi"><div class="val" id="kpi-avg">0%</div><div class="lbl">Средний % верных ответов</div></div>
+        <div class="kpi"><div class="val" id="kpi-high">0 (0%)</div><div class="lbl">Отличный результат (≥75%)</div></div>
+        <div class="kpi"><div class="val" id="kpi-top">—</div><div class="lbl">Лидер</div></div>
+      </div>
+
+      <h3 style="margin:0 0 10px;">Топ-3 победителя</h3>
+      <div class="podium" id="podium"></div>
+
+      <h3 style="margin:18px 0 10px;">Процентное соотношение участников по доле правильных ответов</h3>
+      <div id="distribution"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0;">Добавить результат студента / вставить код</h3>
+        <div class="sub">Можно вписать студента вручную или вставить код результата, который студент получил на телефоне.</div>
+        <div class="row-form">
+          <input id="inp-name" type="text" placeholder="Имя / Фамилия студента" />
+          <select id="inp-topic">
+            <option value="history">История</option>
+            <option value="society">Обществознание</option>
+          </select>
+          <input id="inp-correct" type="number" min="0" max="8" value="6" placeholder="Верных (0–8)" />
+          <button class="primary" onclick="addManualResult()">Добавить</button>
+        </div>
+        <div class="row-form">
+          <input id="inp-code" type="text" placeholder="Вставьте код результата (например: HIST|Иван|7|8|...)" />
+          <button onclick="importCode()">Импорт кода</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Список прохождений</h3>
+        <div style="max-height:240px;overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Участник</th>
+                <th>Тема</th>
+                <th>Результат</th>
+                <th>%</th>
+              </tr>
+            </thead>
+            <tbody id="results-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'seminar_qr_quiz_results_v1';
+    let currentFilter = 'all';
+
+    function getTargetUrl(fileName) {
+      const base = window.location.href.split('#')[0].split('?')[0];
+      if (base.endsWith('.html')) {
+        return base.slice(0, base.lastIndexOf('/') + 1) + fileName;
+      }
+      const normalized = base.endsWith('/') ? base : base + '/';
+      return normalized + fileName;
+    }
+
+    function renderQRs() {
+      const hUrl = getTargetUrl('history.html');
+      const sUrl = getTargetUrl('society.html');
+      document.getElementById('url-history').textContent = hUrl;
+      document.getElementById('url-society').textContent = sUrl;
+      document.getElementById('link-history').href = hUrl;
+      document.getElementById('link-society').href = sUrl;
+
+      document.getElementById('qr-history').innerHTML = '';
+      document.getElementById('qr-society').innerHTML = '';
+      new QRCode(document.getElementById('qr-history'), { text: hUrl, width: 164, height: 164 });
+      new QRCode(document.getElementById('qr-society'), { text: sUrl, width: 164, height: 164 });
+    }
+
+    function loadResults() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveResults(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderStats();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'history', 'society'].forEach(id => {
+        document.getElementById('f-' + id).classList.toggle('active', id === f);
+      });
+      renderStats();
+    }
+
+    function addManualResult() {
+      const name = document.getElementById('inp-name').value.trim() || 'Участник';
+      const topic = document.getElementById('inp-topic').value;
+      const total = 8;
+      const correct = Math.max(0, Math.min(total, Number(document.getElementById('inp-correct').value) || 0));
+      const list = loadResults();
+      list.unshift({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        topic,
+        correct,
+        total,
+        percent: Math.round((correct / total) * 100),
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+      });
+      document.getElementById('inp-name').value = '';
+      saveResults(list);
+    }
+
+    function importCode() {
+      const raw = document.getElementById('inp-code').value.trim();
+      // Формат кода со страницы теста: TOPIC|Имя|верных|всего|время
+      const parts = raw.split('|');
+      if (parts.length < 4) {
+        alert('Неверный формат кода. Ожидается: ТЕМА|Имя|верных|всего');
+        return;
+      }
+      const topic = parts[0].toUpperCase().includes('HIST') ? 'history' : 'society';
+      const name = (parts[1] || 'Участник').slice(0, 40);
+      const total = Math.max(1, Number(parts[3]) || 8);
+      const correct = Math.max(0, Math.min(total, Number(parts[2]) || 0));
+      const list = loadResults();
+      list.unshift({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        topic,
+        correct,
+        total,
+        percent: Math.round((correct / total) * 100),
+        time: parts[4] || new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+      });
+      document.getElementById('inp-code').value = '';
+      saveResults(list);
+    }
+
+    function addDemoBatch() {
+      const names = ['Анна', 'Максим', 'Дарья', 'Артём', 'София', 'Илья', 'Полина', 'Никита', 'Елизавета', 'Кирилл'];
+      const scores = [8, 7, 7, 6, 6, 5, 4, 4, 3, 2];
+      const list = loadResults();
+      names.forEach((n, idx) => {
+        const topic = currentFilter === 'all' ? (idx % 2 === 0 ? 'history' : 'society') : currentFilter;
+        const correct = scores[idx];
+        const total = 8;
+        list.unshift({
+          id: 'demo-' + Date.now() + '-' + idx,
+          name: n,
+          topic,
+          correct,
+          total,
+          percent: Math.round((correct / total) * 100),
+          time: 'демо'
+        });
+      });
+      saveResults(list);
+    }
+
+    function clearResults() {
+      if (!confirm('Очистить все сохранённые результаты?')) return;
+      saveResults([]);
+    }
+
+    function renderStats() {
+      const all = loadResults();
+      const items = currentFilter === 'all' ? all : all.filter(x => x.topic === currentFilter);
+      const count = items.length;
+
+      document.getElementById('kpi-count').textContent = count;
+      if (!count) {
+        document.getElementById('kpi-avg').textContent = '0%';
+        document.getElementById('kpi-high').textContent = '0 (0%)';
+        document.getElementById('kpi-top').textContent = '—';
+        document.getElementById('podium').innerHTML = '<div class="sub">Пока нет прохождений.</div>';
+        document.getElementById('distribution').innerHTML = '';
+        document.getElementById('results-table').innerHTML = '';
+        return;
+      }
+
+      const avg = Math.round(items.reduce((s, x) => s + x.percent, 0) / count);
+      const highCount = items.filter(x => x.percent >= 75).length;
+      const highPct = Math.round((highCount / count) * 100);
+
+      const sorted = [...items].sort((a, b) => b.percent - a.percent || b.correct - a.correct);
+      document.getElementById('kpi-avg').textContent = avg + '%';
+      document.getElementById('kpi-high').textContent = `${highCount} (${highPct}%)`;
+      document.getElementById('kpi-top').textContent = `${sorted[0].name} (${sorted[0].percent}%)`;
+
+      const medals = ['1 место', '2 место', '3 место'];
+      document.getElementById('podium').innerHTML = sorted.slice(0, 3).map((p, i) => `
+        <div class="place ${i === 0 ? 'gold' : ''}">
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">${medals[i]}</div>
+          <div style="font-size:17px;font-weight:800;margin:4px 0;">${escapeHtml(p.name)}</div>
+          <div style="color:var(--ok);font-weight:700;">${p.correct}/${p.total} (${p.percent}%)</div>
+        </div>
+      `).join('');
+
+      const buckets = [
+        { label: '80–100% верных ответов', fn: p => p >= 80 },
+        { label: '50–79% верных ответов', fn: p => p >= 50 && p < 80 },
+        { label: '25–49% верных ответов', fn: p => p >= 25 && p < 50 },
+        { label: '0–24% верных ответов', fn: p => p < 25 }
+      ];
+
+      document.getElementById('distribution').innerHTML = buckets.map(b => {
+        const n = items.filter(x => b.fn(x.percent)).length;
+        const pct = Math.round((n / count) * 100);
+        return `
+          <div class="dist-row">
+            <div class="dist-top">
+              <span>${b.label}</span>
+              <strong>${n} чел. — ${pct}%</strong>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('results-table').innerHTML = sorted.map(r => `
+        <tr>
+          <td>${escapeHtml(r.name)}</td>
+          <td><span class="badge">${r.topic === 'history' ? 'История' : 'Обществознание'}</span></td>
+          <td>${r.correct}/${r.total}</td>
+          <td><strong>${r.percent}%</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY) renderStats();
+    });
+    if ('BroadcastChannel' in window) {
+      const bc = new BroadcastChannel('seminar_qr_quiz_channel');
+      bc.onmessage = () => renderStats();
+    }
+
+    renderQRs();
+    renderStats();
+  </script>
+</body>
+</html>
