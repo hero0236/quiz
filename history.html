@@ -9,8 +9,8 @@
     :root {
       --bg-0: #070b14;
       --bg-1: #0c1629;
-      --surface: rgba(17, 27, 48, 0.84);
-      --surface-2: rgba(25, 40, 70, 0.88);
+      --surface: rgba(17, 27, 48, 0.86);
+      --surface-2: rgba(25, 40, 70, 0.9);
       --border: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -33,11 +33,7 @@
         linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
     }
 
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 24px 16px 64px;
-    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
 
     .card {
       background: var(--surface);
@@ -61,17 +57,8 @@
       color: var(--accent);
     }
 
-    h1 {
-      margin: 10px 0 6px;
-      font-size: clamp(20px, 3.2vw, 26px);
-      letter-spacing: -0.02em;
-    }
-
-    .sub {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
+    h1 { margin: 10px 0 6px; font-size: clamp(20px, 3.2vw, 26px); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
     input {
       width: 100%;
@@ -132,17 +119,12 @@
       align-items: center;
       gap: 18px;
       flex-wrap: wrap;
-      margin-top: 14px;
-      padding-top: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1px solid var(--border);
     }
 
-    .qr-box {
-      background: #fff;
-      padding: 8px;
-      border-radius: 12px;
-      line-height: 0;
-    }
+    .qr-box { background: #fff; padding: 8px; border-radius: 12px; line-height: 0; }
 
     .code-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -163,15 +145,15 @@
     <div id="start-card" class="card">
       <span class="badge">История • Семинар</span>
       <h1>Тоталитаризм: политика тоталитарных режимов</h1>
-      <div class="sub">8 вопросов строго по материалам презентации. Введите имя и фамилию, чтобы начать прохождение.</div>
+      <div class="sub">8 вопросов по материалам презентации. Введите имя и фамилию, чтобы начать.</div>
       <input id="name-input" type="text" placeholder="Например: Алексей Волков" />
-      <button class="primary" onclick="beginTest()">Начать тест по истории</button>
+      <button class="primary" onclick="beginTest()">Начать тест</button>
 
       <div class="qr-strip">
-        <div id="qr-this-page" class="qr-box"></div>
+        <div id="qr-history-page" class="qr-box"></div>
         <div style="flex:1 1 200px;">
           <div style="font-size:13px;font-weight:700;">QR-код этой страницы (История)</div>
-          <div id="page-link-text" class="sub" style="font-size:12px;word-break:break-all;margin-top:4px;"></div>
+          <div id="history-url-label" class="sub" style="font-size:12px;word-break:break-all;margin-top:4px;"></div>
         </div>
       </div>
     </div>
@@ -190,7 +172,7 @@
     </div>
 
     <div id="done-card" class="card hidden">
-      <span class="badge">Тест завершён</span>
+      <span class="badge">Результат отправлен</span>
       <h2 id="done-heading" style="margin:10px 0 6px;font-size:22px;"></h2>
       <div id="done-sub" class="sub"></div>
       <div id="sync-note" class="sub" style="margin-top:8px;color:var(--ok);"></div>
@@ -202,12 +184,9 @@
   </div>
 
   <script>
-    // Вставьте сюда тот же URL Firebase Realtime Database, что и в admin.html:
-    const DB_BASE_URL = '';
-
+    const NTFY_TOPIC = 'putilov_seminar_2026_quiz';
     const TOPIC = 'history';
-    const STORAGE_KEY = 'seminar_qr_quiz_results_v2';
-    const CHANNEL_NAME = 'seminar_qr_quiz_live_v2';
+    const CHANNEL_NAME = 'seminar_qr_quiz_ntfy_chan';
 
     const QUESTIONS = [
       {
@@ -266,11 +245,11 @@
     let locked = false;
     let codeStr = '';
 
-    function renderPageQR() {
+    function renderQR() {
       const url = window.location.href.split('#')[0];
-      document.getElementById('page-link-text').textContent = url;
-      document.getElementById('qr-this-page').innerHTML = '';
-      new QRCode(document.getElementById('qr-this-page'), { text: url, width: 96, height: 96 });
+      document.getElementById('history-url-label').textContent = url;
+      document.getElementById('qr-history-page').innerHTML = '';
+      new QRCode(document.getElementById('qr-history-page'), { text: url, width: 92, height: 92 });
     }
 
     function beginTest() {
@@ -337,7 +316,7 @@
       const percent = Math.round((score / total) * 100);
       const timeLabel = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       const entry = {
-        id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         timestamp: Date.now(),
         name: userName,
         topic: TOPIC,
@@ -346,33 +325,28 @@
         percent
       };
 
-      const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      prev.unshift(entry);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prev));
+      const raw = JSON.stringify({ type: 'result', entry });
       if ('BroadcastChannel' in window) {
-        new BroadcastChannel(CHANNEL_NAME).postMessage({ type: 'new_result', entry });
+        new BroadcastChannel(CHANNEL_NAME).postMessage({ raw });
       }
 
-      let synced = false;
-      if (DB_BASE_URL) {
-        try {
-          const r = await fetch(`${DB_BASE_URL}/submissions/${encodeURIComponent(entry.id)}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(entry)
-          });
-          synced = r.ok;
-        } catch {
-          synced = false;
-        }
+      let sent = false;
+      try {
+        const res = await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
+          method: 'POST',
+          body: raw
+        });
+        sent = res.ok;
+      } catch {
+        sent = false;
       }
 
       codeStr = `HIST|${userName.replace(/\|/g, '')}|${score}|${total}|${timeLabel}`;
       document.getElementById('done-heading').textContent = `${userName}: ${percent}% (${score}/${total})`;
-      document.getElementById('done-sub').textContent = 'Ответы засчитаны и сохранены.';
-      document.getElementById('sync-note').textContent = synced
-        ? 'Результат отправлен в админку в реальном времени.'
-        : 'Сохранено локально (укажите DB_BASE_URL для автоматической отправки со всех устройств).';
+      document.getElementById('done-sub').textContent = 'Ответы зафиксированы.';
+      document.getElementById('sync-note').textContent = sent
+        ? 'Результат отправлен в админку через ntfy.sh.'
+        : 'Не удалось отправить в сеть — сохраните код ниже для ручного импорта.';
       document.getElementById('code-out').textContent = codeStr;
     }
 
@@ -381,7 +355,7 @@
       alert('Код скопирован');
     }
 
-    renderPageQR();
+    renderQR();
   </script>
 </body>
 </html>
