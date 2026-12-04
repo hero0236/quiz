@@ -3,93 +3,212 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Тест по обществознанию — Теории происхождения человека</title>
+  <title>Обществознание — Теории происхождения человека</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162033;
-      --text: #f8fafc;
+      --bg-0: #070b14;
+      --bg-1: #130f26;
+      --surface: rgba(22, 20, 46, 0.84);
+      --surface-2: rgba(34, 31, 68, 0.88);
+      --border: rgba(167, 139, 250, 0.22);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --bad: #ef4444;
-      --border: rgba(148, 163, 184, 0.2);
+      --accent: #a78bfa;
+      --accent-2: #7c3aed;
+      --ok: #34d399;
+      --bad: #fb7185;
+      --radius: 20px;
     }
+
     * { box-sizing: border-box; }
+
     body {
-      margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
-      color: var(--text); min-height: 100vh;
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(850px 460px at 50% -10%, rgba(167, 139, 250, 0.22), transparent 60%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
     .card {
-      background: rgba(30, 41, 59, 0.94); border: 1px solid var(--border);
-      border-radius: 16px; padding: 22px; margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
     }
-    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(56,189,248,0.16); color: var(--accent); }
-    h1 { margin: 10px 0 6px; font-size: 22px; }
-    .sub { color: var(--muted); font-size: 14px; }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 10px 0 6px;
+      font-size: clamp(20px, 3.2vw, 26px);
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
     input {
-      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-size: 15px; margin: 12px 0;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      margin: 14px 0;
     }
+
     button {
-      padding: 12px 18px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-weight: 700; cursor: pointer;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.16s ease;
     }
-    button.primary { background: var(--accent); color: #061024; border: none; }
+
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border: none;
+    }
+
     .opt {
-      display: block; width: 100%; text-align: left; margin-bottom: 10px;
-      padding: 13px 14px; border-radius: 12px; background: var(--card-2);
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: var(--surface-2);
     }
-    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,0.16); }
-    .opt.bad { border-color: var(--bad); background: rgba(239,68,68,0.16); }
-    .feedback { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--card-2); font-size: 14px; }
+
+    .opt.ok { border-color: var(--ok); background: rgba(52, 211, 153, 0.16); }
+    .opt.bad { border-color: var(--bad); background: rgba(251, 113, 133, 0.16); }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .qr-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .qr-box {
+      background: #fff;
+      padding: 8px;
+      border-radius: 12px;
+      line-height: 0;
+    }
+
     .code-box {
-      background: var(--card-2); border: 1px dashed var(--accent); padding: 12px;
-      border-radius: 10px; font-family: monospace; word-break: break-all; margin: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px dashed rgba(167, 139, 250, 0.55);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      word-break: break-all;
+      font-size: 13px;
     }
+
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card" id="start-screen">
-      <span class="tag">ОБЩЕСТВОЗНАНИЕ • СЕМИНАР</span>
+    <div id="start-card" class="card">
+      <span class="badge">Обществознание • Семинар</span>
       <h1>Теории происхождения человека</h1>
-      <div class="sub">8 вопросов по материалам презентации. Введите имя или фамилию, чтобы начать.</div>
-      <input id="student-name" type="text" placeholder="Например: Анна Соколова" />
-      <button class="primary" onclick="startQuiz()">Начать тест</button>
+      <div class="sub">8 вопросов строго по материалам презентации. Введите имя и фамилию, чтобы начать прохождение.</div>
+      <input id="name-input" type="text" placeholder="Например: Мария Кузнецова" />
+      <button class="primary" onclick="beginTest()">Начать тест по обществознанию</button>
+
+      <div class="qr-strip">
+        <div id="qr-this-page" class="qr-box"></div>
+        <div style="flex:1 1 200px;">
+          <div style="font-size:13px;font-weight:700;">QR-код этой страницы (Обществознание)</div>
+          <div id="page-link-text" class="sub" style="font-size:12px;word-break:break-all;margin-top:4px;"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card hidden" id="quiz-screen">
+    <div id="quiz-card" class="card hidden">
       <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px;">
-        <span id="q-counter">Вопрос 1 из 8</span>
-        <span id="q-score">Верно: 0</span>
+        <span id="step-label">Вопрос 1 из 8</span>
+        <span id="score-label">Верно: 0</span>
       </div>
-      <h2 id="q-text" style="margin:0 0 14px;font-size:19px;"></h2>
-      <div id="q-options"></div>
-      <div id="q-feedback" class="feedback hidden"></div>
-      <div style="margin-top:14px;">
-        <button id="btn-next" class="primary hidden" onclick="nextQuestion()">Далее</button>
+      <h2 id="q-title" style="margin:0 0 16px;font-size:19px;line-height:1.4;"></h2>
+      <div id="q-list"></div>
+      <div id="q-note" class="feedback hidden"></div>
+      <div style="margin-top:16px;">
+        <button id="next-btn" class="primary hidden" onclick="goNext()">Далее</button>
       </div>
     </div>
 
-    <div class="card hidden" id="result-screen">
-      <span class="tag">РЕЗУЛЬТАТ ПРОХОЖДЕНИЯ</span>
-      <h2 id="res-title" style="margin:10px 0 6px;"></h2>
-      <div id="res-summary" class="sub"></div>
-      <div class="sub" style="margin-top:14px;">Код результата для переноса в админку (если проходили с другого устройства):</div>
-      <div id="res-code" class="code-box"></div>
-      <button onclick="copyCode()">Скопировать код</button>
-      <button class="primary" onclick="location.reload()">Пройти ещё раз</button>
+    <div id="done-card" class="card hidden">
+      <span class="badge">Тест завершён</span>
+      <h2 id="done-heading" style="margin:10px 0 6px;font-size:22px;"></h2>
+      <div id="done-sub" class="sub"></div>
+      <div id="sync-note" class="sub" style="margin-top:8px;color:var(--ok);"></div>
+      <div class="sub" style="margin-top:14px;">Резервный код результата:</div>
+      <div id="code-out" class="code-box"></div>
+      <button onclick="copyResultCode()">Скопировать код</button>
+      <button class="primary" onclick="location.reload()">Пройти заново</button>
     </div>
   </div>
 
   <script>
+    // Вставьте сюда тот же URL Firebase Realtime Database, что и в admin.html:
+    const DB_BASE_URL = '';
+
     const TOPIC = 'society';
-    const STORAGE_KEY = 'seminar_qr_quiz_results_v1';
+    const STORAGE_KEY = 'seminar_qr_quiz_results_v2';
+    const CHANNEL_NAME = 'seminar_qr_quiz_live_v2';
+
     const QUESTIONS = [
       {
         q: 'Как в презентации определяется антропогенез?',
@@ -141,102 +260,128 @@
       }
     ];
 
-    let studentName = '';
+    let userName = '';
     let idx = 0;
     let score = 0;
-    let answered = false;
-    let lastCode = '';
+    let locked = false;
+    let codeStr = '';
 
-    function startQuiz() {
-      studentName = document.getElementById('student-name').value.trim() || 'Студент';
-      document.getElementById('start-screen').classList.add('hidden');
-      document.getElementById('quiz-screen').classList.remove('hidden');
-      renderQuestion();
+    function renderPageQR() {
+      const url = window.location.href.split('#')[0];
+      document.getElementById('page-link-text').textContent = url;
+      document.getElementById('qr-this-page').innerHTML = '';
+      new QRCode(document.getElementById('qr-this-page'), { text: url, width: 96, height: 96 });
     }
 
-    function renderQuestion() {
-      answered = false;
-      const item = QUESTIONS[idx];
-      document.getElementById('q-counter').textContent = `Вопрос ${idx + 1} из ${QUESTIONS.length}`;
-      document.getElementById('q-score').textContent = `Верно: ${score}`;
-      document.getElementById('q-text').textContent = item.q;
-      document.getElementById('q-feedback').classList.add('hidden');
-      document.getElementById('btn-next').classList.add('hidden');
+    function beginTest() {
+      userName = document.getElementById('name-input').value.trim() || 'Участник';
+      document.getElementById('start-card').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+      showQuestion();
+    }
 
-      const box = document.getElementById('q-options');
-      box.innerHTML = '';
+    function showQuestion() {
+      locked = false;
+      const item = QUESTIONS[idx];
+      document.getElementById('step-label').textContent = `Вопрос ${idx + 1} из 8`;
+      document.getElementById('score-label').textContent = `Верно: ${score}`;
+      document.getElementById('q-title').textContent = item.q;
+      document.getElementById('q-note').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+
+      const listEl = document.getElementById('q-list');
+      listEl.innerHTML = '';
       item.options.forEach((opt, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'opt';
-        btn.textContent = opt;
-        btn.onclick = () => pickAnswer(i, btn);
-        box.appendChild(btn);
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.textContent = opt;
+        b.onclick = () => choose(i, b);
+        listEl.appendChild(b);
       });
     }
 
-    function pickAnswer(i, btn) {
-      if (answered) return;
-      answered = true;
+    function choose(i, btn) {
+      if (locked) return;
+      locked = true;
       const item = QUESTIONS[idx];
-      const allBtns = [...document.querySelectorAll('.opt')];
-      allBtns.forEach(b => (b.disabled = true));
+      const btns = [...document.querySelectorAll('.opt')];
+      btns.forEach(x => (x.disabled = true));
 
       if (i === item.correct) {
         score++;
         btn.classList.add('ok');
-        document.getElementById('q-feedback').textContent = 'Верно! ' + item.note;
+        document.getElementById('q-note').textContent = 'Верно! ' + item.note;
       } else {
         btn.classList.add('bad');
-        allBtns[item.correct].classList.add('ok');
-        document.getElementById('q-feedback').textContent = 'Неверно. ' + item.note;
+        btns[item.correct].classList.add('ok');
+        document.getElementById('q-note').textContent = 'Неверно. ' + item.note;
       }
-      document.getElementById('q-score').textContent = `Верно: ${score}`;
-      document.getElementById('q-feedback').classList.remove('hidden');
-      const nextBtn = document.getElementById('btn-next');
+      document.getElementById('score-label').textContent = `Верно: ${score}`;
+      document.getElementById('q-note').classList.remove('hidden');
+      const nextBtn = document.getElementById('next-btn');
       nextBtn.textContent = idx === QUESTIONS.length - 1 ? 'Завершить тест' : 'Следующий вопрос';
       nextBtn.classList.remove('hidden');
     }
 
-    function nextQuestion() {
+    function goNext() {
       idx++;
-      if (idx < QUESTIONS.length) renderQuestion();
-      else finishQuiz();
+      if (idx < QUESTIONS.length) showQuestion();
+      else finishTest();
     }
 
-    function finishQuiz() {
-      document.getElementById('quiz-screen').classList.add('hidden');
-      document.getElementById('result-screen').classList.remove('hidden');
-      const total = QUESTIONS.length;
-      const pct = Math.round((score / total) * 100);
-      const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    async function finishTest() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('done-card').classList.remove('hidden');
 
+      const total = QUESTIONS.length;
+      const percent = Math.round((score / total) * 100);
+      const timeLabel = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       const entry = {
-        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        name: studentName,
+        id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: Date.now(),
+        name: userName,
         topic: TOPIC,
         correct: score,
         total,
-        percent: pct,
-        time
+        percent
       };
 
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      list.unshift(entry);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      prev.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prev));
       if ('BroadcastChannel' in window) {
-        new BroadcastChannel('seminar_qr_quiz_channel').postMessage(entry);
+        new BroadcastChannel(CHANNEL_NAME).postMessage({ type: 'new_result', entry });
       }
 
-      lastCode = `SOC|${studentName.replace(/\|/g, '')}|${score}|${total}|${time}`;
-      document.getElementById('res-title').textContent = `${studentName}, ваш результат: ${pct}%`;
-      document.getElementById('res-summary').textContent = `Правильных ответов: ${score} из ${total}. Результат сохранён.`;
-      document.getElementById('res-code').textContent = lastCode;
+      let synced = false;
+      if (DB_BASE_URL) {
+        try {
+          const r = await fetch(`${DB_BASE_URL}/submissions/${encodeURIComponent(entry.id)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+          synced = r.ok;
+        } catch {
+          synced = false;
+        }
+      }
+
+      codeStr = `SOC|${userName.replace(/\|/g, '')}|${score}|${total}|${timeLabel}`;
+      document.getElementById('done-heading').textContent = `${userName}: ${percent}% (${score}/${total})`;
+      document.getElementById('done-sub').textContent = 'Ответы засчитаны и сохранены.';
+      document.getElementById('sync-note').textContent = synced
+        ? 'Результат отправлен в админку в реальном времени.'
+        : 'Сохранено локально (укажите DB_BASE_URL для автоматической отправки со всех устройств).';
+      document.getElementById('code-out').textContent = codeStr;
     }
 
-    function copyCode() {
-      navigator.clipboard?.writeText(lastCode);
-      alert('Код результата скопирован');
+    function copyResultCode() {
+      navigator.clipboard?.writeText(codeStr);
+      alert('Код скопирован');
     }
+
+    renderPageQR();
   </script>
 </body>
 </html>
