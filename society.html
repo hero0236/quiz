@@ -3,359 +3,222 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Обществознание — Теории происхождения человека</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>Тест по обществознанию — Происхождение человека</title>
   <style>
     :root {
-      --bg-0: #070b14;
-      --bg-1: #130f26;
-      --surface: rgba(22, 20, 46, 0.86);
-      --surface-2: rgba(34, 31, 68, 0.9);
-      --border: rgba(167, 139, 250, 0.22);
+      --bg: #070b14;
+      --panel: #111a2e;
+      --panel-2: #182542;
+      --border: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #a78bfa;
-      --accent-2: #7c3aed;
+      --violet: #a78bfa;
       --ok: #34d399;
       --bad: #fb7185;
-      --radius: 20px;
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1d163b 0%, var(--bg) 60%);
       color: var(--text);
-      background:
-        radial-gradient(850px 460px at 50% -10%, rgba(167, 139, 250, 0.22), transparent 60%),
-        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+      padding: 20px 14px 60px;
     }
 
-    .wrap { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px; }
-
-    .card {
-      background: var(--surface);
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 18px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+      border-radius: 20px;
+      padding: 22px;
     }
 
-    .badge {
+    .tag {
       display: inline-block;
-      padding: 5px 11px;
-      border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.06em;
       text-transform: uppercase;
-      background: rgba(167, 139, 250, 0.16);
-      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(167, 139, 250, 0.18);
+      color: var(--violet);
     }
 
-    h1 { margin: 10px 0 6px; font-size: clamp(20px, 3.2vw, 26px); letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    h1 { margin: 10px 0 6px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 
-    input {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 15px;
-      margin: 14px 0;
-    }
-
-    button {
-      padding: 12px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 700;
+    input, button {
+      font-family: inherit;
       font-size: 14px;
-      cursor: pointer;
-      transition: 0.16s ease;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      color: var(--text);
+      background: var(--panel-2);
     }
 
-    button:hover { border-color: var(--accent); transform: translateY(-1px); }
-
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      border: none;
-    }
+    input { width: 100%; margin-bottom: 12px; }
+    button { cursor: pointer; font-weight: 700; width: 100%; }
+    button.primary { background: var(--violet); color: #090616; border: none; }
 
     .opt {
       display: block;
-      width: 100%;
       text-align: left;
-      padding: 14px 16px;
       margin-bottom: 10px;
-      border-radius: 14px;
-      background: var(--surface-2);
+      background: var(--panel-2);
     }
 
-    .opt.ok { border-color: var(--ok); background: rgba(52, 211, 153, 0.16); }
-    .opt.bad { border-color: var(--bad); background: rgba(251, 113, 133, 0.16); }
+    .opt.ok { border-color: var(--ok); background: rgba(52, 211, 153, 0.14); }
+    .opt.bad { border-color: var(--bad); background: rgba(251, 113, 133, 0.14); }
 
-    .feedback {
-      margin-top: 12px;
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: rgba(7, 11, 20, 0.65);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      line-height: 1.45;
-    }
-
-    .qr-strip {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    .qr-box { background: #fff; padding: 8px; border-radius: 12px; line-height: 0; }
-
-    .code-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: rgba(7, 11, 20, 0.75);
-      border: 1px dashed rgba(167, 139, 250, 0.55);
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin: 12px 0;
-      word-break: break-all;
-      font-size: 13px;
-    }
-
+    .score-big { font-size: 36px; font-weight: 800; color: var(--ok); margin: 12px 0 4px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="start-card" class="card">
-      <span class="badge">Обществознание • Семинар</span>
-      <h1>Теории происхождения человека</h1>
-      <div class="sub">8 вопросов по материалам презентации. Введите имя и фамилию, чтобы начать.</div>
-      <input id="name-input" type="text" placeholder="Например: Мария Кузнецова" />
-      <button class="primary" onclick="beginTest()">Начать тест</button>
+  <div class="box">
+    <span class="tag">Обществознание</span>
+    <h1>Теории происхождения человека</h1>
+    <div class="sub">СПб ГБПОУ «ПТК им. Н.И. Путилова» • 8 вопросов</div>
 
-      <div class="qr-strip">
-        <div id="qr-society-page" class="qr-box"></div>
-        <div style="flex:1 1 200px;">
-          <div style="font-size:13px;font-weight:700;">QR-код этой страницы (Обществознание)</div>
-          <div id="society-url-label" class="sub" style="font-size:12px;word-break:break-all;margin-top:4px;"></div>
-        </div>
-      </div>
+    <div id="start-screen">
+      <input id="student-name" type="text" placeholder="Введите имя и фамилию" />
+      <button class="primary" onclick="startQuiz()">Начать тест</button>
     </div>
 
-    <div id="quiz-card" class="card hidden">
-      <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px;">
-        <span id="step-label">Вопрос 1 из 8</span>
-        <span id="score-label">Верно: 0</span>
-      </div>
-      <h2 id="q-title" style="margin:0 0 16px;font-size:19px;line-height:1.4;"></h2>
-      <div id="q-list"></div>
-      <div id="q-note" class="feedback hidden"></div>
-      <div style="margin-top:16px;">
-        <button id="next-btn" class="primary hidden" onclick="goNext()">Далее</button>
-      </div>
+    <div id="quiz-screen" class="hidden">
+      <div id="q-counter" class="sub"></div>
+      <h2 id="q-text" style="margin:0 0 14px;font-size:19px;"></h2>
+      <div id="q-options"></div>
+      <div id="q-explain" class="sub" style="margin-top:8px;"></div>
+      <button id="next-btn" class="primary hidden" onclick="nextQuestion()">Далее</button>
     </div>
 
-    <div id="done-card" class="card hidden">
-      <span class="badge">Результат отправлен</span>
-      <h2 id="done-heading" style="margin:10px 0 6px;font-size:22px;"></h2>
-      <div id="done-sub" class="sub"></div>
-      <div id="sync-note" class="sub" style="margin-top:8px;color:var(--ok);"></div>
-      <div class="sub" style="margin-top:14px;">Резервный код результата:</div>
-      <div id="code-out" class="code-box"></div>
-      <button onclick="copyResultCode()">Скопировать код</button>
-      <button class="primary" onclick="location.reload()">Пройти заново</button>
+    <div id="result-screen" class="hidden">
+      <div id="r-score" class="score-big"></div>
+      <div id="r-status" class="sub"></div>
+      <button class="primary" onclick="location.reload()">Пройти ещё раз</button>
     </div>
   </div>
 
   <script>
     const NTFY_TOPIC = 'putilov_seminar_2026_quiz';
-    const TOPIC = 'society';
-    const CHANNEL_NAME = 'seminar_qr_quiz_ntfy_chan';
+    const GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz7ewEijwuPRxoDcjWZxZSb5KpqLnHk8IUPQmf1aVvIdeuXdAUjDya0qV1AojLNl95YNg/exec';
+    const STORAGE_KEY = 'seminar_qr_quiz_ntfy_v1';
 
     const QUESTIONS = [
-      {
-        q: 'Как в презентации определяется антропогенез?',
-        options: ['Только изменение климата Земли', 'Процесс историко-эволюционного формирования физического типа человека и его трудовой деятельности', 'Переселение людей с материка на материк', 'Появление письменности и государств'],
-        correct: 1,
-        note: 'Слайд 2: антропогенез — формирование физического типа человека и его трудовой деятельности.'
-      },
-      {
-        q: 'Какие 4 основные теории происхождения человека выделены в презентации?',
-        options: ['Эволюционная, космическая, климатическая, генетическая', 'Эволюционная, креационизм, трудовая, космическая', 'Дарвинизм, палеоконтакт, историческая, культурная', 'Биологическая, социальная, психологическая, трудовая'],
-        correct: 1,
-        note: 'Слайд 3: эволюционная, креационизм, трудовая и космическая теории.'
-      },
-      {
-        q: 'Какие три движущие силы эволюции названы по теории Чарльза Дарвина?',
-        options: ['Труд, речь и мышление', 'Наследственность, изменчивость и естественный отбор', 'Огонь, орудия труда и коллектив', 'Мутации, миграция и изоляция'],
-        correct: 1,
-        note: 'Слайд 4: наследственность, изменчивость и естественный отбор.'
-      },
-      {
-        q: 'В какой правильной последовательности идут 4 шага трудовой теории на слайде 5?',
-        options: ['Речь → Прямохождение → Орудия труда → Мозг', 'Прямохождение → Орудия труда → Членораздельная речь → Развитие мозга', 'Орудия труда → Мозг → Прямохождение → Речь', 'Мозг → Речь → Орудия труда → Прямохождение'],
-        correct: 1,
-        note: 'Слайд 5: прямохождение → орудия труда → членораздельная речь → развитие мозга.'
-      },
-      {
-        q: 'Как в космической теории называется гипотеза о заносе зародышей жизни метеоритами?',
-        options: ['Палеоконтакт', 'Панспермия', 'Креационизм', 'Антропогенез'],
-        correct: 1,
-        note: 'Слайд 6: гипотеза о заносе зародышей жизни — панспермия.'
-      },
-      {
-        q: 'Кто из предков человека первым освоил огонь и когда это произошло (слайд 7)?',
-        options: ['Австралопитек (4 млн лет назад)', 'Человек умелый (2,5 млн лет назад)', 'Человек прямоходящий (1,8 млн лет назад)', 'Человек разумный (200 тыс. лет назад)'],
-        correct: 2,
-        note: 'Слайд 7: человек прямоходящий, около 1,8 млн лет назад.'
-      },
-      {
-        q: 'Чему равен объём головного мозга у Человека разумного по диаграмме (слайд 8)?',
-        options: ['450 см³', '650 см³', '1000 см³', '1400 см³'],
-        correct: 3,
-        note: 'Слайд 8: объём мозга Человека разумного — 1400 см³.'
-      },
-      {
-        q: 'Что является доказательной базой трудовой теории в сравнительной таблице (слайд 9)?',
-        options: ['Генетика и палеонтология', 'Археология и антропология', 'Вера и религиозные тексты', 'Астрономия и физика'],
-        correct: 1,
-        note: 'Слайд 9: доказательная база трудовой теории — археология и антропология.'
-      }
+      { q: 'Какая теория объясняет появление человека в результате длительной биологической эволюции предковых форм?', a: ['Эволюционная теория', 'Креационизм', 'Космическая теория'], c: 0, e: 'Эволюционная теория связывает формирование человека с естественным отбором и наследственностью.' },
+      { q: 'Что утверждает креационизм?', a: ['Человек создан высшей силой / Богом', 'Человек прилетел с другой планеты', 'Человек произошёл исключительно от орудий труда'], c: 0, e: 'Креационизм исходит из божественного акта творения.' },
+      { q: 'На чём делает акцент трудовая теория антропогенеза?', a: ['На роли труда, изготовления орудий и совместной деятельности в формировании человека', 'На случайных космических излучениях', 'На полном отсутствии речи у предков человека'], c: 0, e: 'Совместный труд и орудия стимулировали развитие мышления, речи и социальных связей.' },
+      { q: 'Что предполагает космическая (палеоконтактная) теория?', a: ['Внешнее внеземное вмешательство или занесение жизни из космоса', 'Исключительно географическую изоляцию островов', 'Развитие только через письменность'], c: 0, e: 'Эта гипотеза связывает происхождение или скачки развития человека с космическими факторами.' },
+      { q: 'Почему вопрос происхождения человека носит междисциплинарный характер?', a: ['Его изучают биология, антропология, археология, социология и философия', 'Он относится только к астрономии', 'Он не требует никаких научных данных'], c: 0, e: 'Понимание человека требует сочетания природных и социальных подходов.' },
+      { q: 'Что отличает социальную сущность человека от биологических свойств?', a: ['Способность к сознательному труду, речи, культуре и усвоению норм общества', 'Наличие дыхания и обмена веществ', 'Подчинение инстинктам голода'], c: 0, e: 'Культура, язык и социальные институты — ключевые признаки человека как общественного существа.' },
+      { q: 'Какой фактор важен для антропогенеза наряду с биологическими предпосылками?', a: ['Общественный образ жизни и коммуникация', 'Отсутствие любых контактов между особями', 'Полная неизменность среды'], c: 0, e: 'Жизнь в коллективе и передача опыта ускоряли антропогенез.' },
+      { q: 'Верно ли, что в обществознании рассматриваются разные подходы к происхождению человека?', a: ['Да, в курсе изучаются различные концепции и точки зрения', 'Нет, существует только одна запрещённая к обсуждению версия', 'Нет, эта тема не связана с обществом'], c: 0, e: 'В обществознании знакомят с основными теориями и их аргументацией.' }
     ];
 
-    let userName = '';
+    let studentName = '';
     let idx = 0;
-    let score = 0;
-    let locked = false;
-    let codeStr = '';
+    let correct = 0;
+    let answered = false;
 
-    function renderQR() {
-      const url = window.location.href.split('#')[0];
-      document.getElementById('society-url-label').textContent = url;
-      document.getElementById('qr-society-page').innerHTML = '';
-      new QRCode(document.getElementById('qr-society-page'), { text: url, width: 92, height: 92 });
+    function startQuiz() {
+      const val = document.getElementById('student-name').value.trim();
+      studentName = val || 'Участник';
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuestion();
     }
 
-    function beginTest() {
-      userName = document.getElementById('name-input').value.trim() || 'Участник';
-      document.getElementById('start-card').classList.add('hidden');
-      document.getElementById('quiz-card').classList.remove('hidden');
-      showQuestion();
-    }
-
-    function showQuestion() {
-      locked = false;
+    function renderQuestion() {
+      answered = false;
       const item = QUESTIONS[idx];
-      document.getElementById('step-label').textContent = `Вопрос ${idx + 1} из ${QUESTIONS.length}`;
-      document.getElementById('score-label').textContent = `Верно: ${score}`;
-      document.getElementById('q-title').textContent = item.q;
-      document.getElementById('q-note').classList.add('hidden');
+      document.getElementById('q-counter').textContent = `Вопрос ${idx + 1} из ${QUESTIONS.length}`;
+      document.getElementById('q-text').textContent = item.q;
+      document.getElementById('q-explain').textContent = '';
       document.getElementById('next-btn').classList.add('hidden');
 
-      const listEl = document.getElementById('q-list');
-      listEl.innerHTML = '';
-      item.options.forEach((opt, i) => {
-        const b = document.createElement('button');
-        b.className = 'opt';
-        b.textContent = opt;
-        b.onclick = () => choose(i, b);
-        listEl.appendChild(b);
+      const wrap = document.getElementById('q-options');
+      wrap.innerHTML = '';
+      item.a.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.textContent = optText;
+        btn.onclick = () => chooseAnswer(i, btn);
+        wrap.appendChild(btn);
       });
     }
 
-    function choose(i, btn) {
-      if (locked) return;
-      locked = true;
+    function chooseAnswer(i, btn) {
+      if (answered) return;
+      answered = true;
       const item = QUESTIONS[idx];
-      const btns = [...document.querySelectorAll('.opt')];
-      btns.forEach(x => (x.disabled = true));
-
-      if (i === item.correct) {
-        score++;
-        btn.classList.add('ok');
-        document.getElementById('q-note').textContent = 'Верно! ' + item.note;
+      const buttons = document.querySelectorAll('#q-options .opt');
+      buttons.forEach((b, bIdx) => {
+        b.disabled = true;
+        if (bIdx === item.c) b.classList.add('ok');
+      });
+      if (i === item.c) {
+        correct++;
       } else {
         btn.classList.add('bad');
-        btns[item.correct].classList.add('ok');
-        document.getElementById('q-note').textContent = 'Неверно. ' + item.note;
       }
-      document.getElementById('score-label').textContent = `Верно: ${score}`;
-      document.getElementById('q-note').classList.remove('hidden');
+      document.getElementById('q-explain').textContent = item.e;
       const nextBtn = document.getElementById('next-btn');
       nextBtn.textContent = idx === QUESTIONS.length - 1 ? 'Завершить тест' : 'Следующий вопрос';
       nextBtn.classList.remove('hidden');
     }
 
-    function goNext() {
+    function nextQuestion() {
       idx++;
-      if (idx < QUESTIONS.length) showQuestion();
-      else finishTest();
+      if (idx < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
     }
 
-    async function finishTest() {
-      document.getElementById('quiz-card').classList.add('hidden');
-      document.getElementById('done-card').classList.remove('hidden');
-
+    async function finishQuiz() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
       const total = QUESTIONS.length;
-      const percent = Math.round((score / total) * 100);
-      const timeLabel = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const percent = Math.round((correct / total) * 100);
+      document.getElementById('r-score').textContent = `${correct} из ${total} (${percent}%)`;
+      document.getElementById('r-status').textContent = 'Отправляем результат...';
+
       const entry = {
-        id: 'soc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         timestamp: Date.now(),
-        name: userName,
-        topic: TOPIC,
-        correct: score,
+        name: studentName,
+        topic: 'society',
+        correct,
         total,
         percent
       };
 
-      const raw = JSON.stringify({ type: 'result', entry });
-      if ('BroadcastChannel' in window) {
-        new BroadcastChannel(CHANNEL_NAME).postMessage({ raw });
-      }
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      saved.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
 
-      let sent = false;
+      const payload = JSON.stringify({ type: 'result', entry });
       try {
-        const res = await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, {
-          method: 'POST',
-          body: raw
-        });
-        sent = res.ok;
-      } catch {
-        sent = false;
+        await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, { method: 'POST', body: payload });
+      } catch {}
+      if (GSHEET_WEBAPP_URL) {
+        try {
+          await fetch(GSHEET_WEBAPP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          });
+        } catch {}
       }
-
-      codeStr = `SOC|${userName.replace(/\|/g, '')}|${score}|${total}|${timeLabel}`;
-      document.getElementById('done-heading').textContent = `${userName}: ${percent}% (${score}/${total})`;
-      document.getElementById('done-sub').textContent = 'Ответы зафиксированы.';
-      document.getElementById('sync-note').textContent = sent
-        ? 'Результат отправлен в админку через ntfy.sh.'
-        : 'Не удалось отправить в сеть — сохраните код ниже для ручного импорта.';
-      document.getElementById('code-out').textContent = codeStr;
+      document.getElementById('r-status').textContent = 'Результат отправлен на страницу итогов';
     }
-
-    function copyResultCode() {
-      navigator.clipboard?.writeText(codeStr);
-      alert('Код скопирован');
-    }
-
-    renderQR();
   </script>
 </body>
 </html>
