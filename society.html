@@ -1,4 +1,4 @@
-<!DOCTYPE html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -71,6 +71,28 @@
       font-size: 13.5px;
       line-height: 1.5;
       margin-bottom: 18px;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .live-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.16);
+      border: 1px solid rgba(249, 168, 212, 0.38);
+      color: var(--pink-bright);
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
     }
 
     input, button {
@@ -170,7 +192,10 @@
     </div>
 
     <div id="quiz-screen" class="hidden">
-      <div id="q-counter" class="sub"></div>
+      <div class="quiz-top">
+        <div id="q-counter" class="sub" style="margin-bottom:0;"></div>
+        <div id="live-timer" class="live-timer">⏱ 00:00</div>
+      </div>
       <h2 id="q-text" style="margin:0 0 16px;font-size:19.5px;line-height:1.38;"></h2>
       <div id="q-options"></div>
       <div id="q-explain" class="explain hidden"></div>
@@ -179,7 +204,7 @@
 
     <div id="result-screen" class="hidden">
       <div id="r-score" class="score-big"></div>
-      <div id="r-time" class="sub" style="margin-bottom:6px;"></div>
+      <div id="r-time" class="sub" style="margin-bottom:6px;font-weight:700;color:var(--pink-bright);"></div>
       <div id="r-status" class="sub"></div>
       <button class="primary" onclick="location.reload()">Пройти ещё раз</button>
     </div>
@@ -262,6 +287,12 @@
       });
     }
 
+    function formatClock(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
     function formatDuration(sec) {
       const mins = Math.floor(sec / 60);
       const rem = sec % 60;
@@ -274,6 +305,12 @@
     let correct = 0;
     let answered = false;
     let startedAt = 0;
+    let timerInterval = null;
+
+    function updateLiveTimer() {
+      const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+      document.getElementById('live-timer').textContent = `⏱ ${formatClock(elapsed)}`;
+    }
 
     function startQuiz() {
       const val = document.getElementById('student-name').value.trim();
@@ -282,6 +319,10 @@
       idx = 0;
       correct = 0;
       startedAt = Date.now();
+      updateLiveTimer();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateLiveTimer, 1000);
+
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('quiz-screen').classList.remove('hidden');
       renderQuestion();
@@ -341,14 +382,16 @@
     }
 
     async function finishQuiz() {
+      clearInterval(timerInterval);
       document.getElementById('quiz-screen').classList.add('hidden');
       document.getElementById('result-screen').classList.remove('hidden');
+
       const total = questions.length;
       const percent = Math.round((correct / total) * 100);
       const durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
 
       document.getElementById('r-score').textContent = `${correct} из ${total} (${percent}%)`;
-      document.getElementById('r-time').textContent = `Время прохождения: ${formatDuration(durationSec)}`;
+      document.getElementById('r-time').textContent = `⏱ Время прохождения: ${formatDuration(durationSec)} (${formatClock(durationSec)})`;
       document.getElementById('r-status').textContent = 'Отправляем результат...';
 
       const entry = {
