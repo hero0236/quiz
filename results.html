@@ -7,17 +7,16 @@
   <style>
     :root {
       --bg: #140710;
-      --bg-grad: #320f24;
-      --panel: rgba(36, 12, 27, 0.84);
-      --panel-2: rgba(54, 18, 41, 0.9);
-      --border: rgba(244, 114, 182, 0.24);
-      --border-hi: rgba(249, 168, 212, 0.55);
+      --bg-grad: #340f25;
+      --panel: rgba(38, 12, 28, 0.86);
+      --panel-2: rgba(58, 19, 44, 0.92);
+      --border: rgba(244, 114, 182, 0.25);
+      --border-hi: rgba(249, 168, 212, 0.6);
       --text: #fff5f9;
-      --muted: #e6b8ce;
+      --muted: #e9bdd2;
       --pink: #f472b6;
       --pink-bright: #f9a8d4;
       --rose: #fb7185;
-      --ok: #4ade80;
       --gold: #fcd34d;
       --silver: #e2e8f0;
       --bronze: #fdba74;
@@ -30,9 +29,9 @@
       min-height: 100vh;
       font-family: Inter, system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 12% 8%, rgba(244, 114, 182, 0.26), transparent 42%),
+        radial-gradient(circle at 12% 8%, rgba(244, 114, 182, 0.28), transparent 42%),
         radial-gradient(circle at 88% 15%, rgba(251, 113, 133, 0.22), transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(232, 121, 249, 0.14), transparent 50%),
+        radial-gradient(circle at 50% 95%, rgba(232, 121, 249, 0.16), transparent 52%),
         linear-gradient(180deg, var(--bg-grad) 0%, var(--bg) 70%);
       color: var(--text);
       overflow-x: hidden;
@@ -58,11 +57,11 @@
     header, .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 22px 24px;
+      border-radius: 26px;
+      padding: 22px 26px;
       margin-bottom: 20px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 22px 54px rgba(10, 2, 7, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 58px rgba(10, 2, 7, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
     header {
@@ -101,10 +100,10 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(23px, 3.5vw, 32px);
+      font-size: clamp(24px, 3.6vw, 33px);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #ffffff 15%, #fbcfe8 60%, #f472b6 100%);
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 10%, #fbcfe8 55%, #f472b6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -121,10 +120,10 @@
     .status {
       font-size: 12px;
       font-weight: 700;
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: rgba(244, 114, 182, 0.16);
-      border: 1px solid rgba(249, 168, 212, 0.32);
+      border: 1px solid rgba(249, 168, 212, 0.34);
       color: var(--pink-bright);
     }
 
@@ -132,10 +131,10 @@
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
       border: 1px solid var(--border-hi);
-      background: linear-gradient(135deg, rgba(244, 114, 182, 0.25), rgba(251, 113, 133, 0.25));
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(251, 113, 133, 0.28));
       color: var(--text);
       cursor: pointer;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
@@ -143,47 +142,36 @@
 
     .sparkle-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(244, 114, 182, 0.28);
+      box-shadow: 0 8px 22px rgba(244, 114, 182, 0.32);
     }
 
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .kpi {
       position: relative;
       overflow: hidden;
-      background: var(--panel-2);
+      background: linear-gradient(160deg, rgba(66, 22, 50, 0.92), rgba(44, 13, 33, 0.92));
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      border-radius: 20px;
+      padding: 18px 20px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .kpi:hover {
       transform: translateY(-2px);
       border-color: var(--border-hi);
-    }
-
-    .kpi::after {
-      content: "";
-      position: absolute;
-      top: -30px;
-      right: -30px;
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(244, 114, 182, 0.22), transparent 70%);
-      pointer-events: none;
+      box-shadow: 0 12px 26px rgba(244, 114, 182, 0.15);
     }
 
     .kpi-val {
       font-size: clamp(26px, 3.6vw, 34px);
       font-weight: 800;
-      background: linear-gradient(135deg, #fff5f9, #f472b6);
+      background: linear-gradient(135deg, #fff5f9, #f9a8d4, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -192,39 +180,38 @@
 
     .section-title {
       margin: 0 0 12px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--pink-bright);
     }
 
     .podium {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .place {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-      position: relative;
-      transition: transform 0.2s ease;
+      border-radius: 20px;
+      padding: 18px 20px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .place:hover { transform: translateY(-2px); }
 
     .place.first {
-      border-color: rgba(252, 211, 77, 0.65);
-      background: linear-gradient(145deg, rgba(72, 22, 52, 0.95), rgba(45, 14, 34, 0.95));
-      box-shadow: 0 12px 30px rgba(244, 114, 182, 0.2);
+      border-color: rgba(252, 211, 77, 0.72);
+      background: linear-gradient(145deg, rgba(84, 25, 60, 0.96), rgba(48, 14, 36, 0.96));
+      box-shadow: 0 14px 34px rgba(244, 114, 182, 0.24);
     }
 
-    .place.second { border-color: rgba(226, 232, 240, 0.42); }
-    .place.third { border-color: rgba(253, 186, 116, 0.42); }
+    .place.second { border-color: rgba(226, 232, 240, 0.45); }
+    .place.third { border-color: rgba(253, 186, 116, 0.45); }
 
     .place-rank {
       font-size: 11.5px;
@@ -237,8 +224,9 @@
     .place.second .place-rank { color: var(--silver); }
     .place.third .place-rank { color: var(--bronze); }
 
-    .place-name { font-size: 18px; font-weight: 800; margin: 6px 0 4px; color: #fff; }
+    .place-name { font-size: 18.5px; font-weight: 800; margin: 6px 0 4px; color: #fff; }
     .place-score { font-size: 13.5px; font-weight: 700; color: var(--pink-bright); }
+    .place-time { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .dist-row { margin-bottom: 14px; }
     .dist-top {
@@ -251,15 +239,16 @@
     .bar-track {
       height: 12px;
       border-radius: 999px;
-      background: rgba(15, 5, 11, 0.78);
-      border: 1px solid rgba(244, 114, 182, 0.18);
+      background: rgba(15, 5, 11, 0.82);
+      border: 1px solid rgba(244, 114, 182, 0.2);
       overflow: hidden;
     }
 
     .bar-track > div {
+      position: relative;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ec4899 0%, #f472b6 55%, #fda4af 100%);
+      background: linear-gradient(90deg, #ec4899 0%, #f472b6 55%, #fbcfe8 100%);
       box-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -274,7 +263,7 @@
     }
 
     tbody tr { transition: background 0.15s ease; }
-    tbody tr:hover { background: rgba(244, 114, 182, 0.08); }
+    tbody tr:hover { background: rgba(244, 114, 182, 0.09); }
 
     .pill-pct {
       display: inline-block;
@@ -284,7 +273,13 @@
       font-size: 12px;
       background: rgba(244, 114, 182, 0.18);
       color: var(--pink-bright);
-      border: 1px solid rgba(249, 168, 212, 0.3);
+      border: 1px solid rgba(249, 168, 212, 0.32);
+    }
+
+    .time-badge {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -294,7 +289,7 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="eyebrow"><span class="pulse-dot"></span> Прямой эфир • Результаты</div>
+        <div class="eyebrow"><span class="pulse-dot"></span> Прямой эфир • Точность и скорость</div>
         <h1>Итоги • Обществознание</h1>
         <div class="sub">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Павленко И.В.</div>
       </div>
@@ -310,10 +305,10 @@
         <div class="kpi"><div id="kpi-count" class="kpi-val">0</div><div class="kpi-lbl">Участников</div></div>
         <div class="kpi"><div id="kpi-avg" class="kpi-val">0%</div><div class="kpi-lbl">Средний % верных</div></div>
         <div class="kpi"><div id="kpi-top-pct" class="kpi-val">0%</div><div class="kpi-lbl">Результат ≥ 75%</div></div>
-        <div class="kpi"><div id="kpi-leader" class="kpi-val">—</div><div class="kpi-lbl">Лидер</div></div>
+        <div class="kpi"><div id="kpi-leader" class="kpi-val">—</div><div class="kpi-lbl">Лидер (точность + скорость)</div></div>
       </div>
 
-      <h3 class="section-title">Победители</h3>
+      <h3 class="section-title">Победители (чем выше балл и быстрее прохождение — тем выше место)</h3>
       <div id="podium" class="podium"></div>
 
       <h3 class="section-title" style="margin-top:18px;">Процентное соотношение по доле правильных ответов</h3>
@@ -321,10 +316,10 @@
     </div>
 
     <div class="card">
-      <h3 class="section-title">Список прохождений</h3>
+      <h3 class="section-title">Рейтинг прохождений</h3>
       <table>
         <thead>
-          <tr><th>#</th><th>Участник</th><th>Баллы</th><th>Результат</th></tr>
+          <tr><th>#</th><th>Участник</th><th>Баллы</th><th>Время</th><th>Результат</th></tr>
         </thead>
         <tbody id="feed"></tbody>
       </table>
@@ -382,6 +377,26 @@
       requestAnimationFrame(frame);
     }
 
+    function formatDuration(sec) {
+      const n = Number(sec);
+      if (!Number.isFinite(n) || n <= 0) return '—';
+      const mins = Math.floor(n / 60);
+      const rem = Math.round(n % 60);
+      if (mins === 0) return `${rem} сек`;
+      return `${mins} мин ${String(rem).padStart(2, '0')} сек`;
+    }
+
+    function sortByScoreAndSpeed(list) {
+      return [...list].sort((a, b) => {
+        if ((b.percent || 0) !== (a.percent || 0)) return (b.percent || 0) - (a.percent || 0);
+        if ((b.correct || 0) !== (a.correct || 0)) return (b.correct || 0) - (a.correct || 0);
+        const durA = Number.isFinite(Number(a.durationSec)) && Number(a.durationSec) > 0 ? Number(a.durationSec) : Infinity;
+        const durB = Number.isFinite(Number(b.durationSec)) && Number(b.durationSec) > 0 ? Number(b.durationSec) : Infinity;
+        if (durA !== durB) return durA - durB;
+        return (a.timestamp || 0) - (b.timestamp || 0);
+      });
+    }
+
     function readLocal() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
       catch { return []; }
@@ -430,7 +445,7 @@
           } catch {}
         }
         statusEl.textContent = 'ntfy.sh: онлайн';
-        statusEl.style.color = '#4ade80';
+        statusEl.style.color = '#f9a8d4';
       } catch {
         statusEl.textContent = 'ntfy.sh: локальный кэш';
         statusEl.style.color = '#fcd34d';
@@ -468,19 +483,20 @@
 
       const avg = Math.round(list.reduce((s, r) => s + r.percent, 0) / count);
       const topPct = Math.round((list.filter(r => r.percent >= 75).length / count) * 100);
-      const sorted = [...list].sort((a, b) => b.percent - a.percent || b.correct - a.correct);
+      const ranked = sortByScoreAndSpeed(list);
 
       document.getElementById('kpi-avg').textContent = avg + '%';
       document.getElementById('kpi-top-pct').textContent = topPct + '%';
-      document.getElementById('kpi-leader').textContent = `${sorted[0].name} (${sorted[0].percent}%)`;
+      document.getElementById('kpi-leader').textContent = `${ranked[0].name} (${ranked[0].percent}%)`;
 
       const rankClasses = ['first', 'second', 'third'];
       const labels = ['👑 1 место • Лидер', '🥈 2 место', '🥉 3 место'];
-      document.getElementById('podium').innerHTML = sorted.slice(0, 3).map((item, i) => `
+      document.getElementById('podium').innerHTML = ranked.slice(0, 3).map((item, i) => `
         <div class="place ${rankClasses[i]}">
           <div class="place-rank">${labels[i]}</div>
           <div class="place-name">${esc(item.name)}</div>
           <div class="place-score">${item.correct} из ${item.total} (${item.percent}%)</div>
+          <div class="place-time">⏱ Время: ${formatDuration(item.durationSec)}</div>
         </div>
       `).join('');
 
@@ -502,11 +518,12 @@
         `;
       }).join('');
 
-      document.getElementById('feed').innerHTML = sorted.map((r, idx) => `
+      document.getElementById('feed').innerHTML = ranked.map((r, idx) => `
         <tr>
-          <td>${idx + 1}</td>
+          <td><strong>#${idx + 1}</strong></td>
           <td><strong>${esc(r.name)}</strong></td>
           <td>${r.correct}/${r.total}</td>
+          <td><span class="time-badge">⏱ ${formatDuration(r.durationSec)}</span></td>
           <td><span class="pill-pct">${r.percent}%</span></td>
         </tr>
       `).join('');
