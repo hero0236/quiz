@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админка — Итоги и QR-коды</title>
+  <title>Админка — QR-коды и управление</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -16,7 +16,6 @@
       --cyan: #38bdf8;
       --violet: #a78bfa;
       --ok: #34d399;
-      --gold: #fbbf24;
       --bad: #fb7185;
     }
 
@@ -66,7 +65,10 @@
 
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button, input, select {
+    button, input, select, a.btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
       font-family: inherit;
       font-size: 13px;
       color: var(--text);
@@ -76,9 +78,9 @@
       padding: 10px 14px;
     }
 
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--cyan); }
-    button.active, button.primary {
+    button, a.btn { cursor: pointer; font-weight: 600; }
+    button:hover, a.btn:hover { border-color: var(--cyan); }
+    button.active, button.primary, a.btn.primary {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       color: #061024;
       border: none;
@@ -98,57 +100,6 @@
       background: rgba(52, 211, 153, 0.14);
       color: var(--ok);
     }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .kpi {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .kpi-val { font-size: 26px; font-weight: 800; color: var(--cyan); }
-    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    .podium {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .place {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .place.first { border-color: var(--gold); }
-    .place-rank { font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase; }
-    .place-name { font-size: 17px; font-weight: 700; margin: 4px 0; }
-    .place-score { font-size: 13px; font-weight: 700; color: var(--ok); }
-
-    .dist-row { margin-bottom: 12px; }
-    .dist-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-    .bar { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
-    .bar > div { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--ok)); }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
 
     .qr-screen {
       display: flex;
@@ -192,7 +143,8 @@
         <div class="sub">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Павленко И.В.</div>
       </div>
       <div class="row">
-        <span id="sync-status" class="status">ntfy.sh: подключение...</span>
+        <span id="sync-status" class="status">ntfy.sh + Таблица</span>
+        <a id="open-results" class="btn primary" href="results.html" target="_blank">Открыть итоги (results.html) →</a>
         <button onclick="addDemo()">+10 демо</button>
         <button class="danger" onclick="clearAll()">Очистить</button>
       </div>
@@ -200,80 +152,25 @@
 
     <div class="nav">
       <div class="row">
-        <button id="tab-results" class="active" onclick="openScreen('results')">Итоги</button>
-        <button id="tab-qr-hist" onclick="openScreen('qr-hist')">QR: История</button>
+        <button id="tab-qr-hist" class="active" onclick="openScreen('qr-hist')">QR: История</button>
         <button id="tab-qr-soc" onclick="openScreen('qr-soc')">QR: Обществознание</button>
-      </div>
-      <div id="topic-filters" class="row">
-        <button id="f-all" class="active" onclick="setFilter('all')">Все</button>
-        <button id="f-history" onclick="setFilter('history')">История</button>
-        <button id="f-society" onclick="setFilter('society')">Обществознание</button>
+        <button id="tab-tools" onclick="openScreen('tools')">Ручной ввод / импорт</button>
       </div>
     </div>
 
-    <!-- ЭКРАН 1: ТОЛЬКО ИТОГИ -->
-    <div id="screen-results">
-      <div class="card">
-        <h2 style="margin:0 0 14px;">Результаты, победители и проценты</h2>
-        <div class="kpis">
-          <div class="kpi"><div id="kpi-count" class="kpi-val">0</div><div class="kpi-lbl">Участников</div></div>
-          <div class="kpi"><div id="kpi-avg" class="kpi-val">0%</div><div class="kpi-lbl">Средний % верных</div></div>
-          <div class="kpi"><div id="kpi-top-pct" class="kpi-val">0%</div><div class="kpi-lbl">Результат ≥ 75%</div></div>
-          <div class="kpi"><div id="kpi-leader" class="kpi-val">—</div><div class="kpi-lbl">Лидер</div></div>
-        </div>
-
-        <h3 style="margin:0 0 10px;font-size:14px;color:var(--muted);">Победители</h3>
-        <div id="podium" class="podium"></div>
-
-        <h3 style="margin:16px 0 10px;font-size:14px;color:var(--muted);">Процентное соотношение по доле правильных ответов</h3>
-        <div id="distribution"></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 10px;">Ручной ввод / импорт кода</h3>
-          <div class="row" style="margin-bottom:8px;">
-            <input id="m-name" type="text" placeholder="Имя студента" style="flex:1 1 130px;" />
-            <select id="m-topic">
-              <option value="history">История</option>
-              <option value="society">Обществознание</option>
-            </select>
-            <input id="m-correct" type="number" min="0" max="8" value="6" style="width:74px;" />
-            <button class="primary" onclick="addManual()">Добавить</button>
-          </div>
-          <div class="row">
-            <input id="m-code" type="text" placeholder="Код: HIST|Имя|7|8|12:05" style="flex:1 1 180px;" />
-            <button onclick="importCode()">Импорт</button>
-          </div>
-        </div>
-
-        <div class="card" style="margin-bottom:0;">
-          <h3 style="margin:0 0 10px;">Список прохождений</h3>
-          <div style="max-height:220px;overflow:auto;">
-            <table>
-              <thead>
-                <tr><th>Участник</th><th>Тема</th><th>Баллы</th><th>%</th></tr>
-              </thead>
-              <tbody id="feed"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ЭКРАН 2: БОЛЬШОЙ QR ПО ИСТОРИИ -->
-    <div id="screen-qr-hist" class="card hidden">
+    <!-- ЭКРАН 1: БОЛЬШОЙ QR ПО ИСТОРИИ -->
+    <div id="screen-qr-hist" class="card">
       <div class="qr-screen">
         <span class="status" style="background:rgba(56,189,248,0.15);color:var(--cyan);">ИСТОРИЯ</span>
         <h2 style="margin:12px 0 4px;font-size:26px;">Тоталитаризм: политика тоталитарных режимов</h2>
         <div class="sub">Сканируйте QR-код для прохождения теста по истории</div>
         <div id="qr-hist" class="qr-box"></div>
         <div id="url-hist" class="url-box"></div>
-        <a id="go-hist" href="history.html" target="_blank"><button class="primary">Открыть history.html →</button></a>
+        <a id="go-hist" class="btn primary" href="history.html" target="_blank">Открыть history.html →</a>
       </div>
     </div>
 
-    <!-- ЭКРАН 3: БОЛЬШОЙ QR ПО ОБЩЕСТВОЗНАНИЮ -->
+    <!-- ЭКРАН 2: БОЛЬШОЙ QR ПО ОБЩЕСТВОЗНАНИЮ -->
     <div id="screen-qr-soc" class="card hidden">
       <div class="qr-screen">
         <span class="status" style="background:rgba(167,139,250,0.16);color:var(--violet);">ОБЩЕСТВОЗНАНИЕ</span>
@@ -281,31 +178,48 @@
         <div class="sub">Сканируйте QR-код для прохождения теста по обществознанию</div>
         <div id="qr-soc" class="qr-box"></div>
         <div id="url-soc" class="url-box"></div>
-        <a id="go-soc" href="society.html" target="_blank"><button class="primary">Открыть society.html →</button></a>
+        <a id="go-soc" class="btn primary" href="society.html" target="_blank">Открыть society.html →</a>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 3: РУЧНОЙ ВВОД И ИМПОРТ -->
+    <div id="screen-tools" class="card hidden">
+      <h3 style="margin:0 0 10px;">Ручной ввод или импорт кода</h3>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="m-name" type="text" placeholder="Имя студента" style="flex:1 1 150px;" />
+        <select id="m-topic">
+          <option value="history">История</option>
+          <option value="society">Обществознание</option>
+        </select>
+        <input id="m-correct" type="number" min="0" max="8" value="6" style="width:76px;" />
+        <button class="primary" onclick="addManual()">Добавить</button>
+      </div>
+      <div class="row">
+        <input id="m-code" type="text" placeholder="Код: HIST|Имя|7|8|12:05" style="flex:1 1 200px;" />
+        <button onclick="importCode()">Импорт</button>
       </div>
     </div>
   </div>
 
   <script>
     const NTFY_TOPIC = 'putilov_seminar_2026_quiz';
+    const GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz7ewEijwuPRxoDcjWZxZSb5KpqLnHk8IUPQmf1aVvIdeuXdAUjDya0qV1AojLNl95YNg/exec';
     const STORAGE_KEY = 'seminar_qr_quiz_ntfy_v1';
     const CHANNEL_NAME = 'seminar_qr_quiz_ntfy_chan';
 
-    let filterTopic = 'all';
     let resultsCache = [];
     let clearedAt = 0;
 
     function openScreen(name) {
       const screens = {
-        'results': { el: 'screen-results', tab: 'tab-results' },
         'qr-hist': { el: 'screen-qr-hist', tab: 'tab-qr-hist' },
-        'qr-soc': { el: 'screen-qr-soc', tab: 'tab-qr-soc' }
+        'qr-soc': { el: 'screen-qr-soc', tab: 'tab-qr-soc' },
+        'tools': { el: 'screen-tools', tab: 'tab-tools' }
       };
       Object.entries(screens).forEach(([key, item]) => {
         document.getElementById(item.el).classList.toggle('hidden', key !== name);
         document.getElementById(item.tab).classList.toggle('active', key === name);
       });
-      document.getElementById('topic-filters').classList.toggle('hidden', name !== 'results');
     }
 
     function pageUrl(fileName) {
@@ -314,9 +228,12 @@
       return (clean.endsWith('/') ? clean : clean + '/') + fileName;
     }
 
-    function initQRs() {
+    function initLinksAndQRs() {
       const hUrl = pageUrl('history.html');
       const sUrl = pageUrl('society.html');
+      const rUrl = pageUrl('results.html');
+
+      document.getElementById('open-results').href = rUrl;
       document.getElementById('url-hist').textContent = hUrl;
       document.getElementById('url-soc').textContent = sUrl;
       document.getElementById('go-hist').href = hUrl;
@@ -337,6 +254,18 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     }
 
+    async function sendToGoogleSheet(payloadObj) {
+      if (!GSHEET_WEBAPP_URL) return;
+      try {
+        await fetch(GSHEET_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadObj)
+        });
+      } catch {}
+    }
+
     function ingestPayload(rawText) {
       try {
         const msg = JSON.parse(rawText);
@@ -346,7 +275,6 @@
           clearedAt = msg.timestamp || Date.now();
           resultsCache = [];
           writeLocal([]);
-          renderAll();
           return;
         }
 
@@ -355,7 +283,7 @@
           if (!resultsCache.some(r => r.id === msg.entry.id)) {
             resultsCache = [msg.entry, ...resultsCache].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
             writeLocal(resultsCache);
-            renderAll();
+            sendToGoogleSheet({ type: 'result', entry: msg.entry });
           }
         }
       } catch {}
@@ -378,7 +306,7 @@
             if (ev.event === 'message' && ev.message) ingestPayload(ev.message);
           } catch {}
         }
-        statusEl.textContent = 'ntfy.sh: онлайн';
+        statusEl.textContent = 'ntfy.sh + Таблица: онлайн';
         statusEl.style.color = '#34d399';
       } catch {
         statusEl.textContent = 'ntfy.sh: локальный кэш';
@@ -400,14 +328,6 @@
         statusEl.textContent = 'ntfy.sh: переподключение';
         statusEl.style.color = '#fbbf24';
       };
-    }
-
-    function setFilter(f) {
-      filterTopic = f;
-      ['all', 'history', 'society'].forEach(k => {
-        document.getElementById('f-' + k).classList.toggle('active', k === f);
-      });
-      renderAll();
     }
 
     function addManual() {
@@ -456,7 +376,7 @@
       const names = ['Анна', 'Максим', 'Дарья', 'Артём', 'София', 'Илья', 'Полина', 'Никита', 'Елизавета', 'Кирилл'];
       const scores = [8, 7, 7, 6, 5, 5, 4, 4, 3, 2];
       for (let i = 0; i < names.length; i++) {
-        const topic = filterTopic === 'all' ? (i % 2 === 0 ? 'history' : 'society') : filterTopic;
+        const topic = i % 2 === 0 ? 'history' : 'society';
         const entry = {
           id: 'demo_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
           timestamp: Date.now() + i,
@@ -476,70 +396,7 @@
       const now = Date.now();
       ingestPayload(JSON.stringify({ type: 'clear', timestamp: now }));
       await publishToNtfy({ type: 'clear', timestamp: now });
-    }
-
-    function renderAll() {
-      const list = filterTopic === 'all' ? resultsCache : resultsCache.filter(r => r.topic === filterTopic);
-      const count = list.length;
-      document.getElementById('kpi-count').textContent = count;
-
-      if (!count) {
-        document.getElementById('kpi-avg').textContent = '0%';
-        document.getElementById('kpi-top-pct').textContent = '0%';
-        document.getElementById('kpi-leader').textContent = '—';
-        document.getElementById('podium').innerHTML = '<div class="sub">Пока нет ответов.</div>';
-        document.getElementById('distribution').innerHTML = '';
-        document.getElementById('feed').innerHTML = '';
-        return;
-      }
-
-      const avg = Math.round(list.reduce((s, r) => s + r.percent, 0) / count);
-      const topPct = Math.round((list.filter(r => r.percent >= 75).length / count) * 100);
-      const sorted = [...list].sort((a, b) => b.percent - a.percent || b.correct - a.correct);
-
-      document.getElementById('kpi-avg').textContent = avg + '%';
-      document.getElementById('kpi-top-pct').textContent = topPct + '%';
-      document.getElementById('kpi-leader').textContent = `${sorted[0].name} (${sorted[0].percent}%)`;
-
-      const labels = ['1 место', '2 место', '3 место'];
-      document.getElementById('podium').innerHTML = sorted.slice(0, 3).map((item, i) => `
-        <div class="place ${i === 0 ? 'first' : ''}">
-          <div class="place-rank">${labels[i]}</div>
-          <div class="place-name">${esc(item.name)}</div>
-          <div class="place-score">${item.correct}/${item.total} (${item.percent}%)</div>
-        </div>
-      `).join('');
-
-      const bands = [
-        { label: '75–100% верных ответов', fn: p => p >= 75 },
-        { label: '50–74% верных ответов', fn: p => p >= 50 && p < 75 },
-        { label: '25–49% верных ответов', fn: p => p >= 25 && p < 50 },
-        { label: '0–24% верных ответов', fn: p => p < 25 }
-      ];
-
-      document.getElementById('distribution').innerHTML = bands.map(b => {
-        const n = list.filter(x => b.fn(x.percent)).length;
-        const pct = Math.round((n / count) * 100);
-        return `
-          <div class="dist-row">
-            <div class="dist-top"><span>${b.label}</span><strong>${n} чел. — ${pct}%</strong></div>
-            <div class="bar"><div style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('feed').innerHTML = sorted.map(r => `
-        <tr>
-          <td>${esc(r.name)}</td>
-          <td>${r.topic === 'history' ? 'История' : 'Обществознание'}</td>
-          <td>${r.correct}/${r.total}</td>
-          <td><strong>${r.percent}%</strong></td>
-        </tr>
-      `).join('');
-    }
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      await sendToGoogleSheet({ type: 'clear', timestamp: now });
     }
 
     if ('BroadcastChannel' in window) {
@@ -548,9 +405,8 @@
       };
     }
 
-    initQRs();
+    initLinksAndQRs();
     resultsCache = readLocal();
-    renderAll();
     loadHistoryFromNtfy();
     connectLiveStream();
   </script>
