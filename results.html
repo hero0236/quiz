@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Итоги семинара</title>
+  <title>Итоги — Обществознание</title>
   <style>
     :root {
       --bg: #070b14;
@@ -12,7 +12,6 @@
       --border: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --cyan: #38bdf8;
       --violet: #a78bfa;
       --ok: #34d399;
       --gold: #fbbf24;
@@ -24,7 +23,7 @@
       margin: 0;
       min-height: 100vh;
       font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #132244 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top, #1d163b 0%, var(--bg) 60%);
       color: var(--text);
     }
 
@@ -34,7 +33,7 @@
       padding: 24px 16px 64px;
     }
 
-    header, .bar, .card {
+    header, .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -52,39 +51,6 @@
 
     h1 { margin: 0; font-size: 26px; }
     .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-
-    .bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-    }
-
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button, a.btn {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 14px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button.active, a.btn.primary {
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #061024;
-      border: none;
-      font-weight: 700;
-    }
 
     .status {
       font-size: 12px;
@@ -109,7 +75,7 @@
       padding: 16px;
     }
 
-    .kpi-val { font-size: 28px; font-weight: 800; color: var(--cyan); }
+    .kpi-val { font-size: 28px; font-weight: 800; color: var(--violet); }
     .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .podium {
@@ -134,7 +100,7 @@
     .dist-row { margin-bottom: 12px; }
     .dist-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
     .bar-track { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
-    .bar-track > div { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--ok)); }
+    .bar-track > div { height: 100%; background: linear-gradient(90deg, var(--violet), var(--ok)); }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
@@ -145,23 +111,14 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>Итоги семинара</h1>
+        <h1>Итоги • Обществознание</h1>
         <div class="sub">СПб ГБПОУ «Промышленно-технологический колледж им. Н.И. Путилова» • Павленко И.В.</div>
       </div>
-      <div class="row">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <span id="sync-status" class="status">ntfy.sh: подключение...</span>
-        <a class="btn primary" href="admin.html">← В админку</a>
+        <span class="sub" id="updated-at"></span>
       </div>
     </header>
-
-    <div class="bar">
-      <div class="row">
-        <button id="f-all" class="active" onclick="setFilter('all')">Все</button>
-        <button id="f-history" onclick="setFilter('history')">История</button>
-        <button id="f-society" onclick="setFilter('society')">Обществознание</button>
-      </div>
-      <div class="sub" id="updated-at"></div>
-    </div>
 
     <div class="card">
       <div class="kpis">
@@ -182,7 +139,7 @@
       <h3 style="margin:0 0 10px;font-size:14px;color:var(--muted);">Список прохождений</h3>
       <table>
         <thead>
-          <tr><th>Участник</th><th>Тема</th><th>Баллы</th><th>%</th></tr>
+          <tr><th>Участник</th><th>Баллы</th><th>%</th></tr>
         </thead>
         <tbody id="feed"></tbody>
       </table>
@@ -194,7 +151,6 @@
     const STORAGE_KEY = 'seminar_qr_quiz_ntfy_v1';
     const CHANNEL_NAME = 'seminar_qr_quiz_ntfy_chan';
 
-    let filterTopic = 'all';
     let resultsCache = [];
     let clearedAt = 0;
 
@@ -220,7 +176,7 @@
           return;
         }
 
-        if (msg.type === 'result' && msg.entry && msg.entry.id) {
+        if (msg.type === 'result' && msg.entry && msg.entry.id && msg.entry.topic === 'society') {
           if ((msg.entry.timestamp || 0) < clearedAt) return;
           if (!resultsCache.some(r => r.id === msg.entry.id)) {
             resultsCache = [msg.entry, ...resultsCache].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -261,16 +217,8 @@
       };
     }
 
-    function setFilter(f) {
-      filterTopic = f;
-      ['all', 'history', 'society'].forEach(k => {
-        document.getElementById('f-' + k).classList.toggle('active', k === f);
-      });
-      renderAll();
-    }
-
     function renderAll() {
-      const list = filterTopic === 'all' ? resultsCache : resultsCache.filter(r => r.topic === filterTopic);
+      const list = resultsCache.filter(r => r.topic === 'society');
       const count = list.length;
       document.getElementById('updated-at').textContent = 'Обновлено: ' + new Date().toLocaleTimeString('ru-RU');
       document.getElementById('kpi-count').textContent = count;
@@ -279,7 +227,7 @@
         document.getElementById('kpi-avg').textContent = '0%';
         document.getElementById('kpi-top-pct').textContent = '0%';
         document.getElementById('kpi-leader').textContent = '—';
-        document.getElementById('podium').innerHTML = '<div class="sub">Пока нет ответов.</div>';
+        document.getElementById('podium').innerHTML = '<div class="sub">Пока нет ответов по обществознанию.</div>';
         document.getElementById('distribution').innerHTML = '';
         document.getElementById('feed').innerHTML = '';
         return;
@@ -323,7 +271,6 @@
       document.getElementById('feed').innerHTML = sorted.map(r => `
         <tr>
           <td>${esc(r.name)}</td>
-          <td>${r.topic === 'history' ? 'История' : 'Обществознание'}</td>
           <td>${r.correct}/${r.total}</td>
           <td><strong>${r.percent}%</strong></td>
         </tr>
