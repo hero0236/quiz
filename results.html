@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Итоги — Обществознание</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #140710;
@@ -46,10 +47,59 @@
       z-index: 999;
     }
 
+    .corner-qr {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      width: 164px;
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(38, 12, 28, 0.92);
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 16px 40px rgba(8, 2, 6, 0.72), 0 0 24px rgba(244, 114, 182, 0.22);
+      backdrop-filter: blur(14px);
+      text-align: center;
+    }
+
+    .corner-qr-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--pink-bright);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .corner-qr-box {
+      display: inline-flex;
+      padding: 7px;
+      border-radius: 12px;
+      background: #ffffff;
+      line-height: 0;
+    }
+
+    .corner-qr-sub {
+      margin-top: 7px;
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    @media (max-width: 640px) {
+      .corner-qr {
+        right: 12px;
+        bottom: 12px;
+        width: 124px;
+        padding: 9px;
+      }
+    }
+
     .wrap {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 26px 16px 72px;
+      padding: 26px 16px 96px;
       position: relative;
       z-index: 1;
     }
@@ -286,6 +336,12 @@
 <body>
   <canvas id="confetti-canvas"></canvas>
 
+  <aside class="corner-qr" aria-label="QR-код на тест по обществознанию">
+    <div class="corner-qr-title">Тест по обществознанию</div>
+    <div id="corner-qr-code" class="corner-qr-box"></div>
+    <div class="corner-qr-sub">Наведите камеру для прохождения</div>
+  </aside>
+
   <div class="wrap">
     <header>
       <div>
@@ -334,6 +390,18 @@
     let resultsCache = [];
     let clearedAt = 0;
     let initialLoadDone = false;
+
+    function initCornerQr() {
+      const clean = window.location.href.split('#')[0].split('?')[0];
+      const base = clean.endsWith('.html')
+        ? clean.slice(0, clean.lastIndexOf('/') + 1)
+        : (clean.endsWith('/') ? clean : clean + '/');
+      const societyUrl = base + 'society.html';
+      const target = document.getElementById('corner-qr-code');
+      target.innerHTML = '';
+      const size = window.innerWidth <= 640 ? 96 : 128;
+      new QRCode(target, { text: societyUrl, width: size, height: size });
+    }
 
     function launchConfetti() {
       const canvas = document.getElementById('confetti-canvas');
@@ -546,6 +614,9 @@
       }
     });
 
+    window.addEventListener('resize', initCornerQr);
+
+    initCornerQr();
     resultsCache = readLocal();
     renderAll();
     loadHistoryFromNtfy();
