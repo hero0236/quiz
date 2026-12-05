@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Админка — QR-коды и управление</title>
+  <title>Админка — QR-коды</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -30,7 +30,7 @@
     }
 
     .wrap {
-      max-width: 1120px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 24px 16px 64px;
     }
@@ -54,18 +54,10 @@
     h1 { margin: 0; font-size: 24px; }
     .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
-    .nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-    }
-
+    .nav { padding: 12px 16px; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button, input, select, a.btn {
+    button, a.btn {
       display: inline-flex;
       align-items: center;
       text-decoration: none;
@@ -76,11 +68,12 @@
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
     }
 
-    button, a.btn { cursor: pointer; font-weight: 600; }
     button:hover, a.btn:hover { border-color: var(--cyan); }
-    button.active, button.primary, a.btn.primary {
+    button.active, a.btn.primary {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       color: #061024;
       border: none;
@@ -106,7 +99,7 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 16px 8px;
+      padding: 18px 8px;
     }
 
     .qr-box {
@@ -144,7 +137,7 @@
       </div>
       <div class="row">
         <span id="sync-status" class="status">ntfy.sh + Таблица</span>
-        <a id="open-results" class="btn primary" href="results.html" target="_blank">Открыть итоги (results.html) →</a>
+        <a id="open-results" class="btn primary" href="results.html" target="_blank">Страница итогов →</a>
         <button onclick="addDemo()">+10 демо</button>
         <button class="danger" onclick="clearAll()">Очистить</button>
       </div>
@@ -154,49 +147,28 @@
       <div class="row">
         <button id="tab-qr-hist" class="active" onclick="openScreen('qr-hist')">QR: История</button>
         <button id="tab-qr-soc" onclick="openScreen('qr-soc')">QR: Обществознание</button>
-        <button id="tab-tools" onclick="openScreen('tools')">Ручной ввод / импорт</button>
       </div>
     </div>
 
-    <!-- ЭКРАН 1: БОЛЬШОЙ QR ПО ИСТОРИИ -->
     <div id="screen-qr-hist" class="card">
       <div class="qr-screen">
         <span class="status" style="background:rgba(56,189,248,0.15);color:var(--cyan);">ИСТОРИЯ</span>
         <h2 style="margin:12px 0 4px;font-size:26px;">Тоталитаризм: политика тоталитарных режимов</h2>
-        <div class="sub">Сканируйте QR-код для прохождения теста по истории</div>
+        <div class="sub">Наведите камеру смартфона на QR-код</div>
         <div id="qr-hist" class="qr-box"></div>
         <div id="url-hist" class="url-box"></div>
-        <a id="go-hist" class="btn primary" href="history.html" target="_blank">Открыть history.html →</a>
+        <a id="go-hist" class="btn primary" href="history.html" target="_blank">Открыть тест по истории →</a>
       </div>
     </div>
 
-    <!-- ЭКРАН 2: БОЛЬШОЙ QR ПО ОБЩЕСТВОЗНАНИЮ -->
     <div id="screen-qr-soc" class="card hidden">
       <div class="qr-screen">
         <span class="status" style="background:rgba(167,139,250,0.16);color:var(--violet);">ОБЩЕСТВОЗНАНИЕ</span>
         <h2 style="margin:12px 0 4px;font-size:26px;">Теории происхождения человека</h2>
-        <div class="sub">Сканируйте QR-код для прохождения теста по обществознанию</div>
+        <div class="sub">Наведите камеру смартфона на QR-код</div>
         <div id="qr-soc" class="qr-box"></div>
         <div id="url-soc" class="url-box"></div>
-        <a id="go-soc" class="btn primary" href="society.html" target="_blank">Открыть society.html →</a>
-      </div>
-    </div>
-
-    <!-- ЭКРАН 3: РУЧНОЙ ВВОД И ИМПОРТ -->
-    <div id="screen-tools" class="card hidden">
-      <h3 style="margin:0 0 10px;">Ручной ввод или импорт кода</h3>
-      <div class="row" style="margin-bottom:10px;">
-        <input id="m-name" type="text" placeholder="Имя студента" style="flex:1 1 150px;" />
-        <select id="m-topic">
-          <option value="history">История</option>
-          <option value="society">Обществознание</option>
-        </select>
-        <input id="m-correct" type="number" min="0" max="8" value="6" style="width:76px;" />
-        <button class="primary" onclick="addManual()">Добавить</button>
-      </div>
-      <div class="row">
-        <input id="m-code" type="text" placeholder="Код: HIST|Имя|7|8|12:05" style="flex:1 1 200px;" />
-        <button onclick="importCode()">Импорт</button>
+        <a id="go-soc" class="btn primary" href="society.html" target="_blank">Открыть тест по обществознанию →</a>
       </div>
     </div>
   </div>
@@ -207,28 +179,22 @@
     const STORAGE_KEY = 'seminar_qr_quiz_ntfy_v1';
     const CHANNEL_NAME = 'seminar_qr_quiz_ntfy_chan';
 
-    let resultsCache = [];
-    let clearedAt = 0;
-
     function openScreen(name) {
-      const screens = {
-        'qr-hist': { el: 'screen-qr-hist', tab: 'tab-qr-hist' },
-        'qr-soc': { el: 'screen-qr-soc', tab: 'tab-qr-soc' },
-        'tools': { el: 'screen-tools', tab: 'tab-tools' }
-      };
-      Object.entries(screens).forEach(([key, item]) => {
-        document.getElementById(item.el).classList.toggle('hidden', key !== name);
-        document.getElementById(item.tab).classList.toggle('active', key === name);
-      });
+      document.getElementById('screen-qr-hist').classList.toggle('hidden', name !== 'qr-hist');
+      document.getElementById('screen-qr-soc').classList.toggle('hidden', name !== 'qr-soc');
+      document.getElementById('tab-qr-hist').classList.toggle('active', name === 'qr-hist');
+      document.getElementById('tab-qr-soc').classList.toggle('active', name === 'qr-soc');
     }
 
     function pageUrl(fileName) {
       const clean = window.location.href.split('#')[0].split('?')[0];
-      if (clean.endsWith('.html')) return clean.slice(0, clean.lastIndexOf('/') + 1) + fileName;
-      return (clean.endsWith('/') ? clean : clean + '/') + fileName;
+      const base = clean.endsWith('.html')
+        ? clean.slice(0, clean.lastIndexOf('/') + 1)
+        : (clean.endsWith('/') ? clean : clean + '/');
+      return base + fileName;
     }
 
-    function initLinksAndQRs() {
+    function initQRs() {
       const hUrl = pageUrl('history.html');
       const sUrl = pageUrl('society.html');
       const rUrl = pageUrl('results.html');
@@ -245,15 +211,6 @@
       new QRCode(document.getElementById('qr-soc'), { text: sUrl, width: 260, height: 260 });
     }
 
-    function readLocal() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-      catch { return []; }
-    }
-
-    function writeLocal(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
     async function sendToGoogleSheet(payloadObj) {
       if (!GSHEET_WEBAPP_URL) return;
       try {
@@ -266,149 +223,46 @@
       } catch {}
     }
 
-    function ingestPayload(rawText) {
-      try {
-        const msg = JSON.parse(rawText);
-        if (!msg || typeof msg !== 'object') return;
-
-        if (msg.type === 'clear' && (msg.timestamp || 0) >= clearedAt) {
-          clearedAt = msg.timestamp || Date.now();
-          resultsCache = [];
-          writeLocal([]);
-          return;
-        }
-
-        if (msg.type === 'result' && msg.entry && msg.entry.id) {
-          if ((msg.entry.timestamp || 0) < clearedAt) return;
-          if (!resultsCache.some(r => r.id === msg.entry.id)) {
-            resultsCache = [msg.entry, ...resultsCache].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            writeLocal(resultsCache);
-            sendToGoogleSheet({ type: 'result', entry: msg.entry });
-          }
-        }
-      } catch {}
-    }
-
     async function publishToNtfy(payloadObj) {
+      const raw = JSON.stringify(payloadObj);
       try {
-        await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, { method: 'POST', body: JSON.stringify(payloadObj) });
+        await fetch(`https://ntfy.sh/${NTFY_TOPIC}`, { method: 'POST', body: raw });
       } catch {}
-    }
-
-    async function loadHistoryFromNtfy() {
-      const statusEl = document.getElementById('sync-status');
-      try {
-        const res = await fetch(`https://ntfy.sh/${NTFY_TOPIC}/json?poll=1&since=24h`, { cache: 'no-store' });
-        const lines = (await res.text()).trim().split('\n').filter(Boolean);
-        for (const line of lines) {
-          try {
-            const ev = JSON.parse(line);
-            if (ev.event === 'message' && ev.message) ingestPayload(ev.message);
-          } catch {}
-        }
-        statusEl.textContent = 'ntfy.sh + Таблица: онлайн';
-        statusEl.style.color = '#34d399';
-      } catch {
-        statusEl.textContent = 'ntfy.sh: локальный кэш';
-        statusEl.style.color = '#fbbf24';
+      if ('BroadcastChannel' in window) {
+        new BroadcastChannel(CHANNEL_NAME).postMessage({ raw });
       }
-    }
-
-    function connectLiveStream() {
-      if (!('EventSource' in window)) return;
-      const es = new EventSource(`https://ntfy.sh/${NTFY_TOPIC}/sse`);
-      es.onmessage = e => {
-        try {
-          const ev = JSON.parse(e.data);
-          if (ev.event === 'message' && ev.message) ingestPayload(ev.message);
-        } catch {}
-      };
-      es.onerror = () => {
-        const statusEl = document.getElementById('sync-status');
-        statusEl.textContent = 'ntfy.sh: переподключение';
-        statusEl.style.color = '#fbbf24';
-      };
-    }
-
-    function addManual() {
-      const name = document.getElementById('m-name').value.trim() || 'Участник';
-      const topic = document.getElementById('m-topic').value;
-      const total = 8;
-      const correct = Math.max(0, Math.min(total, Number(document.getElementById('m-correct').value) || 0));
-      document.getElementById('m-name').value = '';
-      const entry = {
-        id: 'man_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timestamp: Date.now(),
-        name,
-        topic,
-        correct,
-        total,
-        percent: Math.round((correct / total) * 100)
-      };
-      ingestPayload(JSON.stringify({ type: 'result', entry }));
-      publishToNtfy({ type: 'result', entry });
-    }
-
-    function importCode() {
-      const parts = document.getElementById('m-code').value.trim().split('|');
-      if (parts.length < 4) {
-        alert('Ожидается формат: ТЕМА|Имя|верных|всего');
-        return;
-      }
-      const topic = parts[0].toUpperCase().includes('HIST') ? 'history' : 'society';
-      const total = Math.max(1, Number(parts[3]) || 8);
-      const correct = Math.max(0, Math.min(total, Number(parts[2]) || 0));
-      document.getElementById('m-code').value = '';
-      const entry = {
-        id: 'code_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timestamp: Date.now(),
-        name: (parts[1] || 'Участник').slice(0, 40),
-        topic,
-        correct,
-        total,
-        percent: Math.round((correct / total) * 100)
-      };
-      ingestPayload(JSON.stringify({ type: 'result', entry }));
-      publishToNtfy({ type: 'result', entry });
     }
 
     async function addDemo() {
       const names = ['Анна', 'Максим', 'Дарья', 'Артём', 'София', 'Илья', 'Полина', 'Никита', 'Елизавета', 'Кирилл'];
       const scores = [8, 7, 7, 6, 5, 5, 4, 4, 3, 2];
+      const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       for (let i = 0; i < names.length; i++) {
-        const topic = i % 2 === 0 ? 'history' : 'society';
         const entry = {
           id: 'demo_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
           timestamp: Date.now() + i,
           name: names[i],
-          topic,
+          topic: i % 2 === 0 ? 'history' : 'society',
           correct: scores[i],
           total: 8,
           percent: Math.round((scores[i] / 8) * 100)
         };
-        ingestPayload(JSON.stringify({ type: 'result', entry }));
+        current.unshift(entry);
         await publishToNtfy({ type: 'result', entry });
+        await sendToGoogleSheet({ type: 'result', entry });
       }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
     }
 
     async function clearAll() {
       if (!confirm('Очистить все результаты?')) return;
       const now = Date.now();
-      ingestPayload(JSON.stringify({ type: 'clear', timestamp: now }));
+      localStorage.setItem(STORAGE_KEY, '[]');
       await publishToNtfy({ type: 'clear', timestamp: now });
       await sendToGoogleSheet({ type: 'clear', timestamp: now });
     }
 
-    if ('BroadcastChannel' in window) {
-      new BroadcastChannel(CHANNEL_NAME).onmessage = e => {
-        if (e.data && e.data.raw) ingestPayload(e.data.raw);
-      };
-    }
-
-    initLinksAndQRs();
-    resultsCache = readLocal();
-    loadHistoryFromNtfy();
-    connectLiveStream();
+    initQRs();
   </script>
 </body>
 </html>
