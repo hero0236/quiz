@@ -6,25 +6,33 @@
   <title>Тест по обществознанию — Происхождение человека</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #111a2e;
-      --panel-2: #182542;
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --violet: #a78bfa;
-      --ok: #34d399;
-      --bad: #fb7185;
+      --bg: #180912;
+      --bg-grad: #361127;
+      --panel: rgba(38, 13, 28, 0.88);
+      --panel-2: rgba(58, 20, 43, 0.92);
+      --border: rgba(244, 114, 182, 0.24);
+      --border-strong: rgba(249, 168, 212, 0.55);
+      --text: #fff5f9;
+      --muted: #e6b8ce;
+      --pink: #f472b6;
+      --pink-bright: #f9a8d4;
+      --rose: #fb7185;
+      --ok: #4ade80;
+      --bad: #ff4d6d;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
       font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1d163b 0%, var(--bg) 60%);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(244, 114, 182, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(251, 113, 133, 0.18), transparent 45%),
+        linear-gradient(180deg, var(--bg-grad) 0%, var(--bg) 68%);
       color: var(--text);
-      padding: 20px 14px 60px;
+      padding: 22px 14px 64px;
     }
 
     .box {
@@ -32,49 +40,125 @@
       margin: 0 auto;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 22px 55px rgba(10, 2, 7, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
     }
 
     .tag {
       display: inline-block;
       font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(167, 139, 250, 0.18);
-      color: var(--violet);
+      background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(249, 168, 212, 0.35);
+      color: var(--pink-bright);
     }
 
-    h1 { margin: 10px 0 6px; font-size: 24px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    h1 {
+      margin: 12px 0 6px;
+      font-size: clamp(22px, 3.6vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
 
     input, button {
       font-family: inherit;
       font-size: 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 13px 15px;
       color: var(--text);
       background: var(--panel-2);
+      transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
     }
 
-    input { width: 100%; margin-bottom: 12px; }
-    button { cursor: pointer; font-weight: 700; width: 100%; }
-    button.primary { background: var(--violet); color: #090616; border: none; }
+    input {
+      width: 100%;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    input::placeholder { color: rgba(230, 184, 206, 0.65); }
+    input:focus {
+      border-color: var(--pink-bright);
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+      color: #220615;
+      border: none;
+      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.28);
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
 
     .opt {
       display: block;
       text-align: left;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       background: var(--panel-2);
+      line-height: 1.4;
     }
 
-    .opt.ok { border-color: var(--ok); background: rgba(52, 211, 153, 0.14); }
-    .opt.bad { border-color: var(--bad); background: rgba(251, 113, 133, 0.14); }
+    .opt.ok {
+      border-color: var(--ok);
+      background: rgba(74, 222, 128, 0.16);
+      color: #dcfce7;
+    }
 
-    .score-big { font-size: 36px; font-weight: 800; color: var(--ok); margin: 12px 0 4px; }
+    .opt.bad {
+      border-color: var(--bad);
+      background: rgba(255, 77, 109, 0.18);
+      color: #ffe4e9;
+    }
+
+    .explain {
+      margin-top: 10px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(244, 114, 182, 0.1);
+      border: 1px solid rgba(249, 168, 212, 0.24);
+      color: var(--pink-bright);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .score-big {
+      font-size: clamp(32px, 5vw, 42px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fbcfe8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 12px 0 6px;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
@@ -91,9 +175,9 @@
 
     <div id="quiz-screen" class="hidden">
       <div id="q-counter" class="sub"></div>
-      <h2 id="q-text" style="margin:0 0 14px;font-size:19px;"></h2>
+      <h2 id="q-text" style="margin:0 0 16px;font-size:19.5px;line-height:1.38;"></h2>
       <div id="q-options"></div>
-      <div id="q-explain" class="sub" style="margin-top:8px;"></div>
+      <div id="q-explain" class="explain hidden"></div>
       <button id="next-btn" class="primary hidden" onclick="nextQuestion()">Далее</button>
     </div>
 
@@ -109,17 +193,119 @@
     const GSHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz7ewEijwuPRxoDcjWZxZSb5KpqLnHk8IUPQmf1aVvIdeuXdAUjDya0qV1AojLNl95YNg/exec';
     const STORAGE_KEY = 'seminar_qr_quiz_ntfy_v1';
 
-    const QUESTIONS = [
-      { q: 'Какая теория объясняет появление человека в результате длительной биологической эволюции предковых форм?', a: ['Эволюционная теория', 'Креационизм', 'Космическая теория'], c: 0, e: 'Эволюционная теория связывает формирование человека с естественным отбором и наследственностью.' },
-      { q: 'Что утверждает креационизм?', a: ['Человек создан высшей силой / Богом', 'Человек прилетел с другой планеты', 'Человек произошёл исключительно от орудий труда'], c: 0, e: 'Креационизм исходит из божественного акта творения.' },
-      { q: 'На чём делает акцент трудовая теория антропогенеза?', a: ['На роли труда, изготовления орудий и совместной деятельности в формировании человека', 'На случайных космических излучениях', 'На полном отсутствии речи у предков человека'], c: 0, e: 'Совместный труд и орудия стимулировали развитие мышления, речи и социальных связей.' },
-      { q: 'Что предполагает космическая (палеоконтактная) теория?', a: ['Внешнее внеземное вмешательство или занесение жизни из космоса', 'Исключительно географическую изоляцию островов', 'Развитие только через письменность'], c: 0, e: 'Эта гипотеза связывает происхождение или скачки развития человека с космическими факторами.' },
-      { q: 'Почему вопрос происхождения человека носит междисциплинарный характер?', a: ['Его изучают биология, антропология, археология, социология и философия', 'Он относится только к астрономии', 'Он не требует никаких научных данных'], c: 0, e: 'Понимание человека требует сочетания природных и социальных подходов.' },
-      { q: 'Что отличает социальную сущность человека от биологических свойств?', a: ['Способность к сознательному труду, речи, культуре и усвоению норм общества', 'Наличие дыхания и обмена веществ', 'Подчинение инстинктам голода'], c: 0, e: 'Культура, язык и социальные институты — ключевые признаки человека как общественного существа.' },
-      { q: 'Какой фактор важен для антропогенеза наряду с биологическими предпосылками?', a: ['Общественный образ жизни и коммуникация', 'Отсутствие любых контактов между особями', 'Полная неизменность среды'], c: 0, e: 'Жизнь в коллективе и передача опыта ускоряли антропогенез.' },
-      { q: 'Верно ли, что в обществознании рассматриваются разные подходы к происхождению человека?', a: ['Да, в курсе изучаются различные концепции и точки зрения', 'Нет, существует только одна запрещённая к обсуждению версия', 'Нет, эта тема не связана с обществом'], c: 0, e: 'В обществознании знакомят с основными теориями и их аргументацией.' }
+    const RAW_QUESTIONS = [
+      {
+        q: 'Какая теория объясняет появление человека в результате длительной биологической эволюции предковых форм?',
+        options: [
+          'Эволюционная теория',
+          'Креационизм',
+          'Космическая теория',
+          'Теория общественного договора'
+        ],
+        correctText: 'Эволюционная теория',
+        e: 'Эволюционная теория связывает формирование человека с естественным отбором, наследственностью и изменчивостью.'
+      },
+      {
+        q: 'Что утверждает креационизм?',
+        options: [
+          'Человек создан высшей силой / Богом',
+          'Человек прилетел с другой планеты',
+          'Человек произошёл исключительно от орудий труда',
+          'Человек появился без участия каких-либо факторов'
+        ],
+        correctText: 'Человек создан высшей силой / Богом',
+        e: 'Креационизм исходит из идеи сотворения мира и человека высшей духовной силой.'
+      },
+      {
+        q: 'На чём делает акцент трудовая теория антропогенеза?',
+        options: [
+          'На роли труда, изготовления орудий и совместной деятельности в формировании человека',
+          'На случайных космических излучениях',
+          'На полном отсутствии речи у предков человека',
+          'На изоляции от любой коллективной работы'
+        ],
+        correctText: 'На роли труда, изготовления орудий и совместной деятельности в формировании человека',
+        e: 'Совместный труд и орудия стимулировали развитие мышления, речи и социальных связей.'
+      },
+      {
+        q: 'Что предполагает космическая (палеоконтактная) теория?',
+        options: [
+          'Внешнее внеземное вмешательство или занесение жизни из космоса',
+          'Исключительно географическую изоляцию островов',
+          'Развитие только через письменность',
+          'Полное отсутствие биологической эволюции'
+        ],
+        correctText: 'Внешнее внеземное вмешательство или занесение жизни из космоса',
+        e: 'Эта гипотеза связывает происхождение или скачки развития человека с космическими факторами.'
+      },
+      {
+        q: 'Почему вопрос происхождения человека носит междисциплинарный характер?',
+        options: [
+          'Его изучают биология, антропология, археология, социология и философия',
+          'Он относится только к астрономии',
+          'Он не требует никаких научных данных',
+          'Он решается исключительно с помощью математики'
+        ],
+        correctText: 'Его изучают биология, антропология, археология, социология и философия',
+        e: 'Понимание человека требует сочетания природных и социальных подходов.'
+      },
+      {
+        q: 'Что отличает социальную сущность человека от биологических свойств?',
+        options: [
+          'Способность к сознательному труду, речи, культуре и усвоению норм общества',
+          'Наличие дыхания и обмена веществ',
+          'Подчинение только инстинктам голода',
+          'Строение скелета и мышц'
+        ],
+        correctText: 'Способность к сознательному труду, речи, культуре и усвоению норм общества',
+        e: 'Культура, язык и социальные институты — ключевые признаки человека как общественного существа.'
+      },
+      {
+        q: 'Какой фактор важен для антропогенеза наряду с биологическими предпосылками?',
+        options: [
+          'Общественный образ жизни и коммуникация',
+          'Отсутствие любых контактов между особями',
+          'Полная неизменность среды',
+          'Отказ от передачи опыта поколениям'
+        ],
+        correctText: 'Общественный образ жизни и коммуникация',
+        e: 'Жизнь в коллективе и передача опыта ускоряли антропогенез.'
+      },
+      {
+        q: 'Верно ли, что в обществознании рассматриваются разные подходы к происхождению человека?',
+        options: [
+          'Да, в курсе изучаются различные концепции и точки зрения',
+          'Нет, существует только одна запрещённая к обсуждению версия',
+          'Нет, эта тема не связана с обществом',
+          'Нет, изучается только одна гипотеза без альтернатив'
+        ],
+        correctText: 'Да, в курсе изучаются различные концепции и точки зрения',
+        e: 'В обществознании знакомят с основными теориями и их аргументацией.'
+      }
     ];
 
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledQuiz() {
+      return shuffleArray(RAW_QUESTIONS).map(item => {
+        const shuffledOptions = shuffleArray(item.options);
+        return {
+          q: item.q,
+          options: shuffledOptions,
+          c: shuffledOptions.indexOf(item.correctText),
+          e: item.e
+        };
+      });
+    }
+
+    let questions = [];
     let studentName = '';
     let idx = 0;
     let correct = 0;
@@ -128,6 +314,9 @@
     function startQuiz() {
       const val = document.getElementById('student-name').value.trim();
       studentName = val || 'Участник';
+      questions = buildShuffledQuiz();
+      idx = 0;
+      correct = 0;
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('quiz-screen').classList.remove('hidden');
       renderQuestion();
@@ -135,15 +324,17 @@
 
     function renderQuestion() {
       answered = false;
-      const item = QUESTIONS[idx];
-      document.getElementById('q-counter').textContent = `Вопрос ${idx + 1} из ${QUESTIONS.length}`;
+      const item = questions[idx];
+      document.getElementById('q-counter').textContent = `Вопрос ${idx + 1} из ${questions.length}`;
       document.getElementById('q-text').textContent = item.q;
-      document.getElementById('q-explain').textContent = '';
+      const explainEl = document.getElementById('q-explain');
+      explainEl.textContent = '';
+      explainEl.classList.add('hidden');
       document.getElementById('next-btn').classList.add('hidden');
 
       const wrap = document.getElementById('q-options');
       wrap.innerHTML = '';
-      item.a.forEach((optText, i) => {
+      item.options.forEach((optText, i) => {
         const btn = document.createElement('button');
         btn.className = 'opt';
         btn.textContent = optText;
@@ -155,7 +346,7 @@
     function chooseAnswer(i, btn) {
       if (answered) return;
       answered = true;
-      const item = QUESTIONS[idx];
+      const item = questions[idx];
       const buttons = document.querySelectorAll('#q-options .opt');
       buttons.forEach((b, bIdx) => {
         b.disabled = true;
@@ -166,15 +357,18 @@
       } else {
         btn.classList.add('bad');
       }
-      document.getElementById('q-explain').textContent = item.e;
+      const explainEl = document.getElementById('q-explain');
+      explainEl.textContent = item.e;
+      explainEl.classList.remove('hidden');
+
       const nextBtn = document.getElementById('next-btn');
-      nextBtn.textContent = idx === QUESTIONS.length - 1 ? 'Завершить тест' : 'Следующий вопрос';
+      nextBtn.textContent = idx === questions.length - 1 ? 'Завершить тест' : 'Следующий вопрос';
       nextBtn.classList.remove('hidden');
     }
 
     function nextQuestion() {
       idx++;
-      if (idx < QUESTIONS.length) {
+      if (idx < questions.length) {
         renderQuestion();
       } else {
         finishQuiz();
@@ -184,7 +378,7 @@
     async function finishQuiz() {
       document.getElementById('quiz-screen').classList.add('hidden');
       document.getElementById('result-screen').classList.remove('hidden');
-      const total = QUESTIONS.length;
+      const total = questions.length;
       const percent = Math.round((correct / total) * 100);
       document.getElementById('r-score').textContent = `${correct} из ${total} (${percent}%)`;
       document.getElementById('r-status').textContent = 'Отправляем результат...';
