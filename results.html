@@ -12,7 +12,7 @@
       --panel: rgba(38, 12, 28, 0.86);
       --panel-2: rgba(58, 19, 44, 0.92);
       --border: rgba(244, 114, 182, 0.25);
-      --border-hi: rgba(249, 168, 212, 0.6);
+      --border-hi: rgba(249, 168, 212, 0.62);
       --text: #fff5f9;
       --muted: #e9bdd2;
       --pink: #f472b6;
@@ -49,57 +49,67 @@
 
     .corner-qr {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
+      right: 20px;
+      bottom: 20px;
       z-index: 50;
-      width: 164px;
-      padding: 12px;
-      border-radius: 20px;
-      background: rgba(38, 12, 28, 0.92);
+      width: 212px;
+      padding: 15px;
+      border-radius: 24px;
+      background: rgba(38, 12, 28, 0.94);
       border: 1px solid var(--border-hi);
-      box-shadow: 0 16px 40px rgba(8, 2, 6, 0.72), 0 0 24px rgba(244, 114, 182, 0.22);
-      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 46px rgba(8, 2, 6, 0.78), 0 0 28px rgba(244, 114, 182, 0.28);
+      backdrop-filter: blur(16px);
       text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .corner-qr:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 52px rgba(8, 2, 6, 0.85), 0 0 34px rgba(244, 114, 182, 0.38);
     }
 
     .corner-qr-title {
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--pink-bright);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       line-height: 1.3;
     }
 
     .corner-qr-box {
       display: inline-flex;
-      padding: 7px;
-      border-radius: 12px;
+      padding: 9px;
+      border-radius: 15px;
       background: #ffffff;
       line-height: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     }
 
     .corner-qr-sub {
-      margin-top: 7px;
-      font-size: 10.5px;
+      margin-top: 9px;
+      font-size: 11px;
       color: var(--muted);
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
     @media (max-width: 640px) {
       .corner-qr {
         right: 12px;
         bottom: 12px;
-        width: 124px;
-        padding: 9px;
+        width: 162px;
+        padding: 11px;
+        border-radius: 20px;
       }
+      .corner-qr-title { font-size: 10px; margin-bottom: 7px; }
+      .corner-qr-sub { font-size: 10px; margin-top: 6px; }
     }
 
     .wrap {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 26px 16px 96px;
+      padding: 26px 16px 120px;
       position: relative;
       z-index: 1;
     }
@@ -399,8 +409,30 @@
       const societyUrl = base + 'society.html';
       const target = document.getElementById('corner-qr-code');
       target.innerHTML = '';
-      const size = window.innerWidth <= 640 ? 96 : 128;
+      const size = window.innerWidth <= 640 ? 124 : 166;
       new QRCode(target, { text: societyUrl, width: size, height: size });
+    }
+
+    function drawStar(ctx, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r * 1.35 : r * 0.55;
+        const ang = (i * Math.PI) / 5;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawHeart(ctx, r) {
+      const s = r * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.4);
+      ctx.bezierCurveTo(-s * 1.1, -s * 0.5, -s * 1.1, -s * 1.3, 0, -s * 0.55);
+      ctx.bezierCurveTo(s * 1.1, -s * 1.3, s * 1.1, -s * 0.5, 0, s * 0.4);
+      ctx.closePath();
+      ctx.fill();
     }
 
     function launchConfetti() {
@@ -410,14 +442,17 @@
       canvas.height = window.innerHeight;
 
       const colors = ['#f472b6', '#f9a8d4', '#fb7185', '#fbcfe8', '#fcd34d', '#ffffff'];
-      const particles = Array.from({ length: 75 }, () => ({
+      const kinds = ['rect', 'rect', 'star', 'heart'];
+      const particles = Array.from({ length: 95 }, () => ({
         x: Math.random() * canvas.width,
-        y: -20 - Math.random() * 140,
-        r: 4 + Math.random() * 5,
-        dx: -2.2 + Math.random() * 4.4,
-        dy: 2.5 + Math.random() * 4.2,
+        y: -20 - Math.random() * 170,
+        r: 4 + Math.random() * 5.2,
+        dx: -2.5 + Math.random() * 5,
+        dy: 2.3 + Math.random() * 4.2,
         rot: Math.random() * Math.PI * 2,
-        dRot: -0.1 + Math.random() * 0.2,
+        dRot: -0.11 + Math.random() * 0.22,
+        twinklePhase: Math.random() * Math.PI * 2,
+        kind: kinds[Math.floor(Math.random() * kinds.length)],
         color: colors[Math.floor(Math.random() * colors.length)]
       }));
 
@@ -425,18 +460,27 @@
       function frame() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         particles.forEach(p => {
-          p.x += p.dx;
+          p.x += p.dx + Math.sin(frames * 0.05 + p.twinklePhase) * 0.35;
           p.y += p.dy;
           p.rot += p.dRot;
+          const alpha = p.kind === 'star'
+            ? 0.55 + 0.45 * Math.sin(frames * 0.16 + p.twinklePhase)
+            : 0.92;
+
           ctx.save();
+          ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
+
+          if (p.kind === 'star') drawStar(ctx, p.r);
+          else if (p.kind === 'heart') drawHeart(ctx, p.r);
+          else ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2);
+
           ctx.restore();
         });
         frames++;
-        if (frames < 130) {
+        if (frames < 145) {
           requestAnimationFrame(frame);
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
